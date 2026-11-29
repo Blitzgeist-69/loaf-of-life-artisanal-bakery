@@ -1,8 +1,12 @@
 ---
-Title: "USER STORY: "
+name: User Story
+about: A user story for Loaf of Life
+title: "USER STORY: "
+labels: ''
+assignees: ''
 ---
 
-As a **<role>**, I want **<goal>** so that **<benefit>**.
+As a **[role]**, I want **[goal]** so that **[benefit]**.
 
 ### Acceptance Criteria
 - [ ] AC 1
@@ -14,4 +18,3 @@ As a **<role>**, I want **<goal>** so that **<benefit>**.
 - [ ] Task 1
 - [ ] Task 2
 - [ ] Task 3
-- [ ] Task 4
