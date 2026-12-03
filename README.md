@@ -619,7 +619,7 @@ Every model also has an automatic `id` primary key, which is left out of the tex
 * CSS3
 * JavaScript and jQuery 3.5.1
 * Bootstrap 4.4.1 - Layout
-* Font Awesome - Icons
+* Font Awesome - Icons/Favicon
 * Google Fonts - Playfair Display and Lato
 * AWS S3 - Static and media files
 * Gmail SMTP - Emails
