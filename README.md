@@ -8,8 +8,6 @@ The project is built with Django, a relational Postgres database, HTML/CSS with 
 
 **Hero Image**
 
-[TODO: add image]
-
 ![Hero Image](assets/loaf-of-life-hero-image.png)
 
 **Live Site:**
@@ -311,9 +309,9 @@ Purpose: Run the day's collections.
 
 **Colour**
 
-[TODO: add palette image]
+![Loaf of Life colour palette](assets/loaf-of-life-colour-palette.png)
 
-| Token | Value | Use |
+| Colour | Value | Use |
 | --- | --- | --- |
 | Cream | `#FBF6EC` | Page background |
 | Oat | `#F1E6D2` | Cards and panels |
@@ -421,12 +419,13 @@ Loaf of Life uses Django's built-in `User` and nine project models across its ap
 
 **Cardinality**
 
-* One user has one profile. One profile has many orders.
-* One collection slot has many orders. An order belongs to exactly one slot.
-* One order has many order line items. Each line item points at exactly one product variant.
-* One category has many products. One product has many variants (sizes and prices).
-* One user has at most one discount code, which can be used on at most one order.
-* One user can write many reviews, but only one per product.
+* One user has exactly one profile, created automatically when they sign up.
+* One profile can have many orders. Guest orders have no profile.
+* One profile has at most one discount code. A code can be used on at most one order.
+* One collection slot can have many orders. Each order belongs to exactly one slot.
+* One order has one or more line items. Each line item points at exactly one product variant.
+* One category can have many products. One product has one or more variants (sizes and prices).
+* One product can have many reviews. One user can write many reviews, but only one per product.
 
 **Why this shape**
 
@@ -439,7 +438,7 @@ Loaf of Life uses Django's built-in `User` and nine project models across its ap
 
 ### PRODUCT VARIANT (custom)
 
-[PRODUCT VARIANT](assets/loaf-of-life-productvariant-data-schema.png)
+![PRODUCT VARIANT](assets/loaf-of-life-productvariant-data-schema.png)
 
 | Field | Type | Notes |
 | --- | --- | --- |
@@ -450,7 +449,7 @@ Loaf of Life uses Django's built-in `User` and nine project models across its ap
 
 ### COLLECTION SLOT (custom)
 
-[COLLECTION SLOT](assets/loaf-of-life-collectionslot-data-schema.png)
+![COLLECTION SLOT](assets/loaf-of-life-collectionslot-data-schema.png)
 
 | Field | Type | Notes |
 | --- | --- | --- |
@@ -464,7 +463,7 @@ Unique together: date and start_time. Method `is_full()` counts paid orders agai
 
 ### DISCOUNT CODE (custom)
 
-[DISCOUNT CODE](assets/loaf-of-life-discountcode-data-schema.png)
+![DISCOUNT CODE](assets/loaf-of-life-discountcode-data-schema.png)
 
 | Field | Type | Notes |
 | --- | --- | --- |
@@ -477,7 +476,7 @@ Unique together: date and start_time. Method `is_full()` counts paid orders agai
 
 ### REVIEW (custom)
 
-[REVIEW](assets/loaf-of-life-review-data-schema.png)
+![REVIEW](assets/loaf-of-life-review-data-schema.png)
 
 | Field | Type | Notes |
 | --- | --- | --- |
@@ -492,7 +491,7 @@ Unique together: product and user.
 
 ### PRODUCT (adapted)
 
-[PRODUCT](assets/loaf-of-life-product-data-schema.png)
+![PRODUCT](assets/loaf-of-life-product-data-schema.png)
 
 | Field | Type | Notes |
 | --- | --- | --- |
@@ -504,7 +503,7 @@ Unique together: product and user.
 
 ### ORDER (adapted)
 
-[ORDER](assets/loaf-of-life-order-data-schema.png)
+![ORDER](assets/loaf-of-life-order-data-schema.png)
 
 | Field | Type | Notes |
 | --- | --- | --- |
@@ -521,7 +520,7 @@ Unique together: product and user.
 
 ### ORDER LINE ITEM (adapted)
 
-[ORDER LINE ITEM](assets/loaf-of-life-orderlineitem-data-schema.png)
+![ORDER LINE ITEM](assets/loaf-of-life-orderlineitem-data-schema.png)
 
 | Field | Type | Notes |
 | --- | --- | --- |
@@ -532,6 +531,45 @@ Unique together: product and user.
 | message_charge | DecimalField | £2.00 if a message is added |
 | quantity | IntegerField | |
 | lineitem_total | DecimalField | |
+
+### USER PROFILE (adapted)
+
+![User profile data schema](assets/loaf-of-life-userprofiles-data-schema.png)
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| user | OneToOneField(User) | One profile per user, CASCADE on delete |
+| default_full_name | CharField(50) | Optional |
+| default_phone_number | CharField(20) | Optional |
+
+Saved details pre-fill checkout. Address and country fields removed because orders are collected, not delivered. Created automatically when a user signs up.
+
+### CATEGORY (from Boutique Ado)
+
+![Category data schema](assets/loaf-of-life-category-data-schema.png)
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| name | CharField(254) | Programmatic name: bread or cakes |
+| friendly_name | CharField(254) | Optional display name: Bread or Cakes |
+
+Unchanged from Boutique Ado.
+
+### USER (Django built-in)
+
+![User data schema](assets/loaf-of-life-user-data-schema.png)
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| username | CharField(150) | Unique |
+| email | EmailField(254) | Unique, must be confirmed before first login |
+| password | CharField(128) | Stored hashed by Django |
+| is_staff | BooleanField | True for bakery staff, unlocks the staff pages |
+| date_joined | DateTimeField | Set when the account is created |
+
+Django's built-in model, created by django-allauth sign-up. Only the fields this project uses are shown.
+
+Every model also has an automatic `id` primary key, which is left out of the text tables above.
 
 **Derived values (not stored)**
 
@@ -570,6 +608,8 @@ Unique together: product and user.
 * django-crispy-forms 1.14.0 - Form layout
 * django-storages 1.13.2 and boto3 - AWS S3
 * Stripe 5.5.0 and Stripe.js v3 - Payments
+* Adobe Firefly AI - Image creation for Hero and products
+* squoosh.app - Image optimization
 * Pillow - Images
 * Postgres
 * dj-database-url
@@ -592,6 +632,7 @@ Unique together: product and user.
 * pep8ci / flake8 - Testing
 * Chrome DevTools and Lighthouse - Testing
 * WebAIM Contrast Checker and WAVE - Accessibility
+* coolors.co - Colour palette
 
 
 **Version note:** Django 3.2 and Python 3.11 were chosen to match the Code Institute syllabus and the Boutique Ado walkthrough this project builds on. Django 3.2 is past its end of life; see [Future Features](#future-features) for the upgrade plan.
@@ -602,7 +643,7 @@ Unique together: product and user.
 * Bootstrap 4.4.1, jQuery and Popper.js
 * Google Fonts - Playfair Display and Lato
 * Font Awesome
-* Product photographs - Adobe Firefly AI
+* Product photographs and Hero image - Adobe Firefly AI
 
 ## Deployment
 
