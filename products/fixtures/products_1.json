@@ -1,0 +1,122 @@
+[
+    {
+        "model": "products.product",
+        "pk": 1,
+        "fields": {
+            "category": 1,
+            "sku": "BRD-SEED",
+            "name": "Seeded Batch Loaf",
+            "description": "A soft-sided batch loaf with a golden top, generously coated in sunflower, sesame, poppy and linseeds. Nutty, with a satisfying crunch: ideal for sandwiches, or toasted with a little butter.",
+            "allergens": "Wheat (gluten), sesame",
+            "image": "1-loaf-seeded-batch-loaf.webp"
+        }
+    },
+    {
+        "model": "products.product",
+        "pk": 2,
+        "fields": {
+            "category": 1,
+            "sku": "BRD-SOUR",
+            "name": "Sourdough",
+            "description": "A classic artisan sourdough with a crisp, flour-dusted crust, an open, airy crumb and a gentle tang. Lovely alongside soups and cheeses, or simply torn and enjoyed on its own.",
+            "allergens": "Wheat (gluten)",
+            "image": "2-loaf-traditional-sourdough.webp"
+        }
+    },
+    {
+        "model": "products.product",
+        "pk": 3,
+        "fields": {
+            "category": 1,
+            "sku": "BRD-COTT",
+            "name": "Traditional Cottage Loaf",
+            "description": "A timeless British favourite with its distinctive two-tier shape, golden crust and soft, fluffy centre. An everyday loaf full of character and nostalgic charm.",
+            "allergens": "Wheat (gluten), milk",
+            "image": "3-loaf-traditional-cottage-loaf.webp"
+        }
+    },
+    {
+        "model": "products.product",
+        "pk": 4,
+        "fields": {
+            "category": 1,
+            "sku": "BRD-WHOL",
+            "name": "Wholemeal Farmhouse Loaf",
+            "description": "A wholesome, hearty loaf with a rustic golden-brown crust and a rich, earthy wheat flavour. A dependable choice for breakfast toast and packed lunches.",
+            "allergens": "Wheat (gluten)",
+            "image": "4-loaf-wholemeal-farmhouse-loaf.webp"
+        }
+    },
+    {
+        "model": "products.product",
+        "pk": 5,
+        "fields": {
+            "category": 1,
+            "sku": "BRD-RYE",
+            "name": "Rye & Caraway Loaf",
+            "description": "A characterful dark rye with a robust, earthy flavour and aromatic caraway seeds. Made for mature cheeses, smoked meats and warming winter soups.",
+            "allergens": "Rye and wheat (gluten)",
+            "image": "5-loaf-rye-and-caraway-loaf.webp"
+        }
+    },
+    {
+        "model": "products.product",
+        "pk": 6,
+        "fields": {
+            "category": 1,
+            "sku": "BRD-MULT",
+            "name": "Malted Multigrain Loaf",
+            "description": "A deliciously textured loaf with a golden crust, malted grains, rolled oats and mixed seeds. Full of nutty, malty flavour, and great for hearty sandwiches.",
+            "allergens": "Wheat, barley and oats (gluten), sesame",
+            "image": "6-loaf-malted-multigrain-loaf.webp"
+        }
+    },
+    {
+        "model": "products.product",
+        "pk": 7,
+        "fields": {
+            "category": 2,
+            "sku": "CAK-VICT",
+            "name": "Victoria Sponge",
+            "description": "Two light, golden vanilla sponges sandwiched with raspberry jam and vanilla buttercream, finished with a dusting of caster sugar. A true British classic. Your iced message is written on a sugar plaque placed on top.",
+            "allergens": "Wheat (gluten), eggs, milk",
+            "image": "1-cake-victoria-sponge-cake.webp"
+        }
+    },
+    {
+        "model": "products.product",
+        "pk": 8,
+        "fields": {
+            "category": 2,
+            "sku": "CAK-COFF",
+            "name": "Coffee & Walnut Cake",
+            "description": "Moist coffee sponge layered and topped with silky coffee buttercream and crowned with walnut halves. Rich, nutty and wonderfully grown-up. Your message is piped directly onto the buttercream.",
+            "allergens": "Wheat (gluten), eggs, milk, walnuts",
+            "image": "2-cake-coffee-and-walnut-cake.webp"
+        }
+    },
+    {
+        "model": "products.product",
+        "pk": 9,
+        "fields": {
+            "category": 2,
+            "sku": "CAK-CARR",
+            "name": "Carrot Cake",
+            "description": "A moist, gently spiced sponge packed with grated carrot, sultanas and chopped walnuts, layered and topped with tangy cream cheese frosting. Your message is piped onto the frosting. Keep refrigerated.",
+            "allergens": "Wheat (gluten), eggs, milk, walnuts",
+            "image": "3-cake-carrot-cake.webp"
+        }
+    },
+    {
+        "model": "products.product",
+        "pk": 10,
+        "fields": {
+            "category": 2,
+            "sku": "CAK-BLAC",
+            "name": "Black Forest Gâteau",
+            "description": "Layers of rich chocolate sponge soaked in kirsch, filled with dark cherries and whipped cream, and finished with chocolate shavings. Contains alcohol (kirsch). Your message is written on a chocolate plaque. Fresh cream cake: keep refrigerated and enjoy within 2 days.",
+            "allergens": "Wheat (gluten), eggs, milk, soya",
+            "image": "4-cake-black-forest-gateau.webp"
+        }
+    }
+]

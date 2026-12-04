@@ -1,0 +1,202 @@
+[
+    {
+        "model": "products.productvariant",
+        "pk": 1,
+        "fields": {
+            "product": 1,
+            "size_label": "Half loaf",
+            "price": "3.00",
+            "sku": "BRD-SEED-HALF"
+        }
+    },
+    {
+        "model": "products.productvariant",
+        "pk": 2,
+        "fields": {
+            "product": 1,
+            "size_label": "Full loaf",
+            "price": "4.80",
+            "sku": "BRD-SEED-FULL"
+        }
+    },
+    {
+        "model": "products.productvariant",
+        "pk": 3,
+        "fields": {
+            "product": 2,
+            "size_label": "Half loaf",
+            "price": "3.10",
+            "sku": "BRD-SOUR-HALF"
+        }
+    },
+    {
+        "model": "products.productvariant",
+        "pk": 4,
+        "fields": {
+            "product": 2,
+            "size_label": "Full loaf",
+            "price": "5.00",
+            "sku": "BRD-SOUR-FULL"
+        }
+    },
+    {
+        "model": "products.productvariant",
+        "pk": 5,
+        "fields": {
+            "product": 3,
+            "size_label": "Half loaf",
+            "price": "2.60",
+            "sku": "BRD-COTT-HALF"
+        }
+    },
+    {
+        "model": "products.productvariant",
+        "pk": 6,
+        "fields": {
+            "product": 3,
+            "size_label": "Full loaf",
+            "price": "4.20",
+            "sku": "BRD-COTT-FULL"
+        }
+    },
+    {
+        "model": "products.productvariant",
+        "pk": 7,
+        "fields": {
+            "product": 4,
+            "size_label": "Half loaf",
+            "price": "2.60",
+            "sku": "BRD-WHOL-HALF"
+        }
+    },
+    {
+        "model": "products.productvariant",
+        "pk": 8,
+        "fields": {
+            "product": 4,
+            "size_label": "Full loaf",
+            "price": "4.20",
+            "sku": "BRD-WHOL-FULL"
+        }
+    },
+    {
+        "model": "products.productvariant",
+        "pk": 9,
+        "fields": {
+            "product": 5,
+            "size_label": "Half loaf",
+            "price": "3.20",
+            "sku": "BRD-RYE-HALF"
+        }
+    },
+    {
+        "model": "products.productvariant",
+        "pk": 10,
+        "fields": {
+            "product": 5,
+            "size_label": "Full loaf",
+            "price": "5.20",
+            "sku": "BRD-RYE-FULL"
+        }
+    },
+    {
+        "model": "products.productvariant",
+        "pk": 11,
+        "fields": {
+            "product": 6,
+            "size_label": "Half loaf",
+            "price": "3.00",
+            "sku": "BRD-MULT-HALF"
+        }
+    },
+    {
+        "model": "products.productvariant",
+        "pk": 12,
+        "fields": {
+            "product": 6,
+            "size_label": "Full loaf",
+            "price": "4.80",
+            "sku": "BRD-MULT-FULL"
+        }
+    },
+    {
+        "model": "products.productvariant",
+        "pk": 13,
+        "fields": {
+            "product": 7,
+            "size_label": "6 inch",
+            "price": "24.00",
+            "sku": "CAK-VICT-6IN"
+        }
+    },
+    {
+        "model": "products.productvariant",
+        "pk": 14,
+        "fields": {
+            "product": 7,
+            "size_label": "8 inch",
+            "price": "34.00",
+            "sku": "CAK-VICT-8IN"
+        }
+    },
+    {
+        "model": "products.productvariant",
+        "pk": 15,
+        "fields": {
+            "product": 8,
+            "size_label": "6 inch",
+            "price": "27.00",
+            "sku": "CAK-COFF-6IN"
+        }
+    },
+    {
+        "model": "products.productvariant",
+        "pk": 16,
+        "fields": {
+            "product": 8,
+            "size_label": "8 inch",
+            "price": "38.00",
+            "sku": "CAK-COFF-8IN"
+        }
+    },
+    {
+        "model": "products.productvariant",
+        "pk": 17,
+        "fields": {
+            "product": 9,
+            "size_label": "6 inch",
+            "price": "27.00",
+            "sku": "CAK-CARR-6IN"
+        }
+    },
+    {
+        "model": "products.productvariant",
+        "pk": 18,
+        "fields": {
+            "product": 9,
+            "size_label": "8 inch",
+            "price": "38.00",
+            "sku": "CAK-CARR-8IN"
+        }
+    },
+    {
+        "model": "products.productvariant",
+        "pk": 19,
+        "fields": {
+            "product": 10,
+            "size_label": "6 inch",
+            "price": "30.00",
+            "sku": "CAK-BLAC-6IN"
+        }
+    },
+    {
+        "model": "products.productvariant",
+        "pk": 20,
+        "fields": {
+            "product": 10,
+            "size_label": "8 inch",
+            "price": "42.00",
+            "sku": "CAK-BLAC-8IN"
+        }
+    }
+]

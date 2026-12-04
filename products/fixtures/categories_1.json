@@ -1,0 +1,18 @@
+[
+    {
+        "model": "products.category",
+        "pk": 1,
+        "fields": {
+            "name": "bread",
+            "friendly_name": "Bread"
+        }
+    },
+    {
+        "model": "products.category",
+        "pk": 2,
+        "fields": {
+            "name": "cakes",
+            "friendly_name": "Cakes"
+        }
+    }
+]
