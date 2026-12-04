@@ -1,0 +1,1 @@
+web: gunicorn loaf_of_life.wsgi:application

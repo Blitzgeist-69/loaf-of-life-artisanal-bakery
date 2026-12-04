@@ -71,7 +71,7 @@ This project showcases full-stack skills including:
 
 **Live Site:**
 
-[TODO: add Heroku URL]
+[TODO: add Heroku "loaf-of-life" URL]
 
 **GitHub Repo:**
 
