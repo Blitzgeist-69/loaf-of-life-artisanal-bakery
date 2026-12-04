@@ -1,3 +1,5 @@
+# Adapted from Code Institute's Boutique Ado walkthrough
+
 from django.urls import path
 from . import views
 from .webhooks import webhook

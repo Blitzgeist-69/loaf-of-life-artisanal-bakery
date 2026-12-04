@@ -1,3 +1,5 @@
+# Adapted from Code Institute's Boutique Ado walkthrough
+
 from django.shortcuts import render
 
 # Create your views here.

@@ -1,3 +1,5 @@
+# Adapted from Code Institute's Boutique Ado walkthrough
+
 from django.forms.widgets import ClearableFileInput
 from django.utils.translation import gettext_lazy as _
 

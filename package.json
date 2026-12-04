@@ -1,0 +1,25 @@
+{
+  "name": "loaf-of-life-artisanal-bakery",
+  "version": "1.0.0",
+  "description": "Loaf of Life is a full-stack e-commerce web application for a fictional artisan bakery. Customers order fresh loaves and celebration cakes online, pay securely by card and collect their order from the bakery in a booked collection slot. Registered customers get a 10% welcome discount, can change or cancel an order before the cutoff and can review products they have bought. Staff manage products, collection slots and the day's orders.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Blitzgeist-69/loaf-of-life-artisanal-bakery.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Blitzgeist-69/loaf-of-life-artisanal-bakery/issues"
+  },
+  "homepage": "https://github.com/Blitzgeist-69/loaf-of-life-artisanal-bakery#readme",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.0"
+  }
+}

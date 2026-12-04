@@ -6,6 +6,8 @@ from django.urls import path, include  # to include the allauth urls
 from django.conf import settings
 from django.conf.urls.static import static
 
+# Adapted from Code Institute's Boutique Ado walkthrough
+
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('accounts/', include('allauth.urls')),

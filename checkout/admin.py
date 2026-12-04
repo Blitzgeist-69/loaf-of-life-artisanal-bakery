@@ -1,3 +1,5 @@
+# Adapted from Code Institute's Boutique Ado walkthrough
+
 from django.contrib import admin
 from .models import Order, OrderLineItem
 

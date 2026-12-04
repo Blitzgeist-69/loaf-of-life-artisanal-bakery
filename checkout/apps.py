@@ -1,3 +1,5 @@
+# Adapted from Code Institute's Boutique Ado walkthrough
+
 from django.apps import AppConfig
 
 

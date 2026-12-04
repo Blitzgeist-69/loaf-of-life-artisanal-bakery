@@ -94,6 +94,8 @@ TEMPLATES = [
     },
 ]
 
+# adapted from Code Institute's Boutique Ado walkthrough
+
 MESSAGE_STORAGE = 'django.contrib.messages.storage.session.SessionStorage'
 
 AUTHENTICATION_BACKENDS = [
@@ -182,7 +184,7 @@ if 'USE_AWS' in os.environ:
         'CacheControl': 'max-age=94608000',
     }
 
-    # Bucket COnfig
+    # Bucket COnfig adapted from Code Institute's Boutique Ado walkthrough
     AWS_STORAGE_BUCKET_NAME = 'loaf-of-life-artisanal-bakery'
     AWS_S3_REGION_NAME = 'eu-west-2'
     AWS_ACCESS_KEY_ID = os.environ.get('AWS_ACCESS_KEY_ID')
@@ -199,8 +201,7 @@ if 'USE_AWS' in os.environ:
     STATIC_URL = f'https://{AWS_S3_CUSTOM_DOMAIN}/{STATICFILES_LOCATION}/'
     MEDIA_URL = f'https://{AWS_S3_CUSTOM_DOMAIN}/{MEDIAFILES_LOCATION}/'
 
-
-# Stripe
+# Stripe and email settings adapted from Code Institute's Boutique Ado walkthrough
 
 FREE_DELIVERY_THRESHOLD = 50
 STANDARD_DELIVERY_PERCENTAGE = 10

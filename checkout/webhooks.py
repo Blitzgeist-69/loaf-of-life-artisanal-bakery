@@ -1,3 +1,5 @@
+# Adapted from Code Institute's Boutique Ado walkthrough
+
 from django.http import HttpResponse
 from django.conf import settings
 from django.views.decorators.http import require_POST

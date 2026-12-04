@@ -1,3 +1,4 @@
+# Adapted from Code Institute's Boutique Ado walkthrough
 from django import forms
 from .widgets import CustomClearableFileInput
 from .models import Product, Category
