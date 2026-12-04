@@ -4,7 +4,7 @@
 {% load static %}
 
 {% block page_header %}
-    <div class="contianer header-container">
+    <div class="container header-container">
         <div class="row">
             <div class="col">             
             </div>
@@ -15,14 +15,16 @@
 {% block content %}
     <div class="container h-100">
         <div class="row h-100">
-            <div class="col-7 col-md-6 my-auto">
+            <div class="col-12 col-md-8 col-lg-6 my-auto">
                 <h1 class="display-4 logo-font text-black">
-                    The new collections are here
+                    Artisan bread and celebration cakes, baked by hand, to order
                 </h1>
+                <p class="lead text-black">
+                    Choose you loaves online, pay securely and collect from the bakery at a time that suits you.
+                </p>
                 <div class="my-5">
-                    <h4>
-                        <a href="{% url 'products' %}" class="shop-now-button btn btn-lg rounded-0 text-uppercase py-3">Shop Now</a>
-                    </h4>
+                    <a href="{% url 'products' %}?category=bread" class="shop-now-button btn btn-lg rounded-0 text-uppercase py-3 mr-2 mb-2">Order bread</a>
+                    <a href="{% url 'products' %}?category=cakes" class="shop-now-button btn btn-lg rounded-0 text-uppercase py-3 mb-2">Order cakes</a>                      
                 </div>
             </div>
         </div>
