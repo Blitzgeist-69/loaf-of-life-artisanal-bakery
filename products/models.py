@@ -46,7 +46,15 @@ class ProductVariant(models.Model):
         decimal_places=2,
         validators=[MinValueValidator(Decimal('0.01'))],
     )
-    sku = models.CharField(max_length=254)
+    sku = models.CharField(max_length=254, unique=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['product', 'size_label'],
+                name='unique_size_per_product',
+            ),
+        ]
 
     def __str__(self):
         return f'{self.product.name} ({self.size_label})'
