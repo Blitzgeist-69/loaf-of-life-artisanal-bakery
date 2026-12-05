@@ -39,7 +39,7 @@ class ProductVariant(models.Model):
         ('8 inch', '8 inch'),
     ]
 
-    product = models.ForeignKey(Product, on_delete=models.CASCADE)
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='variants')
     size_label = models.CharField(max_length=20, choices=SIZE_CHOICES)
     price = models.DecimalField(
         max_digits=6,
@@ -49,6 +49,7 @@ class ProductVariant(models.Model):
     sku = models.CharField(max_length=254, unique=True)
 
     class Meta:
+        ordering = ['product', 'price']
         constraints = [
             models.UniqueConstraint(
                 fields=['product', 'size_label'],
