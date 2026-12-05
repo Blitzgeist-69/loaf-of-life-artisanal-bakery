@@ -226,3 +226,7 @@ else:
 # Loaf of Life bag rules
 MESSAGE_CHARGE = Decimal('2.00')
 MAX_MESSAGE_LENGTH = 30
+MAX_PER_LINE = 6
+MAX_CAKES_PER_ORDER = 2
+MAX_ITEMS_PER_ORDER = 12
+BAKERY_EMAIL = 'hello@loafoflife.example'

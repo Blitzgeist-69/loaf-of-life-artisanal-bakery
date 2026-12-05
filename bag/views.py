@@ -5,7 +5,7 @@ from django.contrib import messages
 from django.conf import settings
 
 from products.models import Product, ProductVariant
-from .utils import make_line_key, clean_message, is_cake
+from .utils import make_line_key, clean_message, is_cake, limit_error
 
 # Create your views here.
 
@@ -38,10 +38,20 @@ def add_to_bag(request, item_id):
             'characters.'
         )
         return redirect(redirect_url)
+    if quantity < 1:
+        messages.error(request, 'Please choose a quantity of at least 1.')
+        return redirect(redirect_url)
 
     bag = request.session.get('bag', {})
     key = make_line_key(variant.id, sliced, message)
-    bag[key] = bag.get(key, 0) + quantity
+    new_quantity = bag.get(key, 0) + quantity
+
+    error = limit_error(bag, key, new_quantity)
+    if error:
+        messages.error(request, error)
+        return redirect(redirect_url)
+
+    bag[key] = new_quantity
     request.session['bag'] = bag
     messages.success(request, f'Added {variant} to your bag')
     return redirect(redirect_url)
