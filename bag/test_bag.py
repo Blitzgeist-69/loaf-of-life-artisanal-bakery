@@ -139,3 +139,51 @@ class OrderLimitTests(BagTestCase):
     def test_quantity_below_one_is_refused(self):
         self.add(2, 4, quantity=0)
         self.assertEqual(self.bag(), {})
+
+
+class AdjustAndRemoveTests(BagTestCase):
+
+    def set_bag(self, bag):
+        session = self.client.session
+        session['bag'] = bag
+        session.save()
+
+    def adjust(self, line_key, quantity):
+        return self.client.post(
+            reverse('adjust_bag'),
+            {'line_key': line_key, 'quantity': quantity},
+        )
+
+    def test_adjust_changes_the_quantity(self):
+        self.set_bag({'4|0|': 1})
+        self.adjust('4|0|', 3)
+        self.assertEqual(self.bag(), {'4|0|': 3})
+
+    def test_adjust_to_zero_removes_the_line(self):
+        self.set_bag({'4|0|': 1, '13|0|': 1})
+        self.adjust('4|0|', 0)
+        self.assertEqual(self.bag(), {'13|0|': 1})
+
+    def test_adjust_above_six_is_refused(self):
+        self.set_bag({'4|0|': 2})
+        response = self.adjust('4|0|', 7)
+        self.assertEqual(self.bag(), {'4|0|': 2})
+        self.assert_limit_message(response)
+
+    def test_adjust_to_a_third_cake_is_refused(self):
+        self.set_bag({'13|0|': 1, '15|0|': 1})
+        response = self.adjust('15|0|', 2)
+        self.assertEqual(self.bag(), {'13|0|': 1, '15|0|': 1})
+        self.assert_limit_message(response)
+
+    def test_remove_deletes_only_that_line(self):
+        self.set_bag({'4|0|': 1, '13|0|Happy Birthday': 1})
+        self.client.post(
+            reverse('remove_from_bag'),
+            {'line_key': '13|0|Happy Birthday'},
+        )
+        self.assertEqual(self.bag(), {'4|0|': 1})
+
+    def test_bag_changes_must_be_posted(self):
+        response = self.client.get(reverse('add_to_bag', args=[2]))
+        self.assertEqual(response.status_code, 405)
