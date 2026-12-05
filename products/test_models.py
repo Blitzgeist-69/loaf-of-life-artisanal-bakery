@@ -107,3 +107,20 @@ class ProductVariantModelTests(TestCase):
         with self.assertRaises(IntegrityError):
             with transaction.atomic():
                 same_size.save()
+
+    def test_variants_are_listed_cheapest_first(self):
+        self.make_variant().save()
+        self.make_variant(
+            size_label='Half loaf',
+            price=Decimal('3.10'),
+            sku='BRD-SOUR-HALF',
+        ).save()
+        labels = [
+            variant.size_label for variant in self.product.variants.all()
+        ]
+        self.assertEqual(labels, ['Half loaf', 'Full loaf'])
+
+    def test_deleting_a_product_deletes_its_variants(self):
+        self.make_variant().save()
+        self.product.delete()
+        self.assertEqual(ProductVariant.objects.count(), 0)
