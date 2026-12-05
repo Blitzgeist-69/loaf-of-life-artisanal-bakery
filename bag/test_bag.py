@@ -113,3 +113,29 @@ class IcedMessageTests(BagTestCase):
     def test_cakes_cannot_be_sliced(self):
         self.add(7, 13, sliced='yes')
         self.assertEqual(self.bag(), {'13|0|': 1})
+
+
+class OrderLimitTests(BagTestCase):
+
+    def test_seventh_of_one_item_is_refused(self):
+        self.add(2, 4, quantity=6)
+        response = self.add(2, 4)
+        self.assertEqual(self.bag(), {'4|0|': 6})
+        self.assert_limit_message(response)
+
+    def test_third_cake_is_refused(self):
+        self.add(7, 13, quantity=2)
+        response = self.add(8, 15)
+        self.assertEqual(self.bag(), {'13|0|': 2})
+        self.assert_limit_message(response)
+
+    def test_thirteenth_item_is_refused(self):
+        self.add(2, 4, quantity=6)
+        self.add(3, 6, quantity=6)
+        response = self.add(4, 8)
+        self.assertEqual(sum(self.bag().values()), 12)
+        self.assert_limit_message(response)
+
+    def test_quantity_below_one_is_refused(self):
+        self.add(2, 4, quantity=0)
+        self.assertEqual(self.bag(), {})
