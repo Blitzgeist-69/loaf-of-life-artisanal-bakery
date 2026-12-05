@@ -1,6 +1,11 @@
 # Helpers for the Loaf of Life bag
 
 
+def clean_message(text):
+    """Remove extra spaces from an iced message. Blank becomes ''."""
+    return ' '.join((text or '').split())
+
+
 def make_line_key(variant_id, sliced, message):
     """Build the bag key for one line, e.g. '4|1|' or '13|0|Happy 40th'."""
     return f'{variant_id}|{int(sliced)}|{message}'

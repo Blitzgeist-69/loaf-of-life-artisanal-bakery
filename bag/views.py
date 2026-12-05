@@ -2,9 +2,10 @@
 
 from django.shortcuts import render, redirect, reverse, HttpResponse, get_object_or_404
 from django.contrib import messages
+from django.conf import settings
 
 from products.models import Product, ProductVariant
-from .utils import make_line_key
+from .utils import make_line_key, clean_message, is_cake
 
 # Create your views here.
 
@@ -23,8 +24,20 @@ def add_to_bag(request, item_id):
         ProductVariant, pk=request.POST.get('variant'), product=product)
     quantity = int(request.POST.get('quantity', 1))
     redirect_url = request.POST.get('redirect_url', reverse('products'))
-    sliced = request.POST.get('sliced') == 'yes'
-    message = ''
+    if is_cake(variant):
+        sliced = False
+        message = clean_message(request.POST.get('iced_message'))
+    else:
+        sliced = request.POST.get('sliced') == 'yes'
+        message = ''
+
+    if len(message) > settings.MAX_MESSAGE_LENGTH:
+        messages.error(
+            request,
+            f'Iced messages can be up to {settings.MAX_MESSAGE_LENGTH} '
+            'characters.'
+        )
+        return redirect(redirect_url)
 
     bag = request.session.get('bag', {})
     key = make_line_key(variant.id, sliced, message)
@@ -37,7 +50,7 @@ def add_to_bag(request, item_id):
 def adjust_bag(request, item_id):
     """ Adjust the quantity of the specified product to the specified amount """
 
-    product = get_object_or_404(Product, pk=item_id)    
+    product = get_object_or_404(Product, pk=item_id)
     quantity = int(request.POST.get('quantity'))
     size = None
     if 'product_size' in request.POST:

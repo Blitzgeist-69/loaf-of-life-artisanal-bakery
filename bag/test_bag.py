@@ -75,6 +75,7 @@ class AddBreadTests(BagTestCase):
         self.assertEqual(totals['total'], Decimal('10.00'))
         self.assertEqual(totals['product_count'], 2)
 
+
 class IcedMessageTests(BagTestCase):
 
     def test_cake_with_a_message_costs_two_pounds_more(self):
