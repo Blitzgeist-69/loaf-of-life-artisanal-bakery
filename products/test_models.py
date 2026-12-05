@@ -1,7 +1,8 @@
+from decimal import Decimal
 from django.core.exceptions import ValidationError
 from django.test import TestCase
 
-from .models import Category, Product
+from .models import Category, Product, ProductVariant
 
 
 class CategoryModelTests(TestCase):
@@ -54,3 +55,40 @@ class ProductModelTests(TestCase):
     def test_product_has_no_price_field(self):
         field_names = [field.name for field in Product._meta.get_fields()]
         self.assertNotIn('price', field_names)
+
+class ProductVariantModelTests(TestCase):
+
+    def setUp(self):
+        category = Category.objects.create(
+            name='bread', friendly_name='Bread')
+        self.product = Product.objects.create(
+            category=category,
+            name='Traditional Sourdough',
+            description='A sourdough loaf.',
+            allergens='Wheat (gluten)',
+        )
+
+    def make_variant(self, **changes):
+        fields = {
+            'product': self.product,
+            'size_label': 'Full loaf',
+            'price': Decimal('5.00'),
+            'sku': 'BRD-SOUR-FULL',
+        }
+        fields.update(changes)
+        return ProductVariant(**fields)
+
+    def test_str_shows_product_and_size(self):
+        variant = self.make_variant()
+        variant.save()
+        self.assertEqual(str(variant), 'Traditional Sourdough (Full loaf)')
+
+    def test_size_must_be_one_of_the_four_choices(self):
+        variant = self.make_variant(size_label='Giant loaf')
+        with self.assertRaises(ValidationError):
+            variant.full_clean()
+
+    def test_price_must_be_at_least_one_penny(self):
+        variant = self.make_variant(price=Decimal('0.00'))
+        with self.assertRaises(ValidationError):
+            variant.full_clean()
