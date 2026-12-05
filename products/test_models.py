@@ -1,5 +1,6 @@
 from decimal import Decimal
 from django.core.exceptions import ValidationError
+from django.db import IntegrityError, transaction
 from django.test import TestCase
 
 from .models import Category, Product, ProductVariant
@@ -92,3 +93,17 @@ class ProductVariantModelTests(TestCase):
         variant = self.make_variant(price=Decimal('0.00'))
         with self.assertRaises(ValidationError):
             variant.full_clean()
+
+    def test_sku_must_be_unique(self):
+        self.make_variant().save()
+        same_sku = self.make_variant(size_label='Half loaf')
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                same_sku.save()
+
+    def test_product_cannot_have_the_same_size_twice(self):
+        self.make_variant().save()
+        same_size = self.make_variant(sku='BRD-SOUR-FULL-2')
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                same_size.save()
