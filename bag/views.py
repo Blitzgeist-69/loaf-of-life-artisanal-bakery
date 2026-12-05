@@ -1,8 +1,10 @@
 # Adapted from Code Institute's Boutique Ado walkthrough
 
-from django.shortcuts import render, redirect, reverse, HttpResponse, get_object_or_404
+from django.shortcuts import render, redirect, reverse, get_object_or_404
 from django.contrib import messages
 from django.conf import settings
+from django.http import HttpResponse
+from django.views.decorators.http import require_POST
 
 from products.models import Product, ProductVariant
 from .utils import make_line_key, clean_message, is_cake, limit_error
@@ -11,11 +13,12 @@ from .utils import make_line_key, clean_message, is_cake, limit_error
 
 
 def view_bag(request):
-    """ A View to return the bag contents page """
+    """ A view to return the bag contents page """
 
     return render(request, 'bag/bag.html')
 
 
+@require_POST
 def add_to_bag(request, item_id):
     """ Add a quantity of one size of a product to the bag """
 
@@ -24,6 +27,11 @@ def add_to_bag(request, item_id):
         ProductVariant, pk=request.POST.get('variant'), product=product)
     quantity = int(request.POST.get('quantity', 1))
     redirect_url = request.POST.get('redirect_url', reverse('products'))
+
+    if quantity < 1:
+        messages.error(request, 'Please choose a quantity of at least 1.')
+        return redirect(redirect_url)
+
     if is_cake(variant):
         sliced = False
         message = clean_message(request.POST.get('iced_message'))
@@ -37,9 +45,6 @@ def add_to_bag(request, item_id):
             f'Iced messages can be up to {settings.MAX_MESSAGE_LENGTH} '
             'characters.'
         )
-        return redirect(redirect_url)
-    if quantity < 1:
-        messages.error(request, 'Please choose a quantity of at least 1.')
         return redirect(redirect_url)
 
     bag = request.session.get('bag', {})
@@ -57,59 +62,40 @@ def add_to_bag(request, item_id):
     return redirect(redirect_url)
 
 
-def adjust_bag(request, item_id):
-    """ Adjust the quantity of the specified product to the specified amount """
+@require_POST
+def adjust_bag(request):
+    """ Change the quantity of one bag line; 0 removes it """
 
-    product = get_object_or_404(Product, pk=item_id)
-    quantity = int(request.POST.get('quantity'))
-    size = None
-    if 'product_size' in request.POST:
-        size = request.POST['product_size']
     bag = request.session.get('bag', {})
+    key = request.POST.get('line_key', '')
+    if key not in bag:
+        messages.error(request, 'That item is no longer in your bag.')
+        return redirect(reverse('view_bag'))
 
-    if size:
-        if quantity > 0:
-            bag[item_id]['items_by_size'][size] = quantity
-            messages.success(request, f"Updated size {size.upper()} {product.name} quantity to {bag[item_id]['items_by_size'][size]}")
-        else:
-            del bag[item_id]['items_by_size'][size]
-            if not bag[item_id]['items_by_size']:
-                bag.pop(item_id)
-                messages.success(request, f'Removed size {size.upper()} {product.name} from your bag')
-
+    quantity = int(request.POST.get('quantity', 0))
+    if quantity > 0:
+        error = limit_error(bag, key, quantity)
+        if error:
+            messages.error(request, error)
+            return redirect(reverse('view_bag'))
+        bag[key] = quantity
+        messages.success(request, 'Updated your bag')
     else:
-        if quantity > 0:
-            bag[item_id] = quantity
-            messages.success(request, f'Updated {product.name} quantity to {bag[item_id]}')
-        else:
-            bag.pop(item_id)
-            messages.success(request, f'Removed {product.name} from your bag')
+        bag.pop(key)
+        messages.success(request, 'Removed the item from your bag')
 
     request.session['bag'] = bag
     return redirect(reverse('view_bag'))
 
-def remove_from_bag(request, item_id):
-    """ Remove the item from the shopping bag """
 
-    try:
-        product = get_object_or_404(Product, pk=item_id)
-        size = None
-        if 'product_size' in request.POST:
-            size = request.POST['product_size']
-        bag = request.session.get('bag', {})
+@require_POST
+def remove_from_bag(request):
+    """ Remove one line from the bag """
 
-        if size:
-            del bag[item_id]['items_by_size'][size]
-            if not bag[item_id]['items_by_size']:
-                bag.pop(item_id)
-            messages.success(request, f'Removed size {size.upper()} {product.name} from your bag')
-        else:
-            bag.pop(item_id)
-            messages.success(request, f'Removed {product.name} from your bag')
-
+    bag = request.session.get('bag', {})
+    key = request.POST.get('line_key', '')
+    if key in bag:
+        bag.pop(key)
         request.session['bag'] = bag
-        return HttpResponse(status=200)
-
-    except Exception as e:
-        messages.error(request, f'Error removing item: {e}')
-        return HttpResponse(status=500)
+        messages.success(request, 'Removed the item from your bag')
+    return HttpResponse(status=200)
