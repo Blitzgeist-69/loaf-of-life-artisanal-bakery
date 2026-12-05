@@ -1,9 +1,13 @@
 # Adapted from Code Institute's Boutique Ado walkthrough
 
 from django.contrib import admin
-from .models import Product, Category
+from .models import Product, Category, ProductVariant
 
 # Register your models here.
+
+class ProductVariantInline(admin.TabularInline):
+    model = ProductVariant
+    extra = 0
 
 class ProductAdmin(admin.ModelAdmin):
     list_display = (
@@ -14,6 +18,7 @@ class ProductAdmin(admin.ModelAdmin):
     )
 
     ordering = ('sku',)
+    inlines = [ProductVariantInline]
 
 class CategoryAdmin(admin.ModelAdmin):
     list_display = (

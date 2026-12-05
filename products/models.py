@@ -1,5 +1,7 @@
 # Adapted from Code Institute's Boutique Ado walkthrough
 
+from decimal import Decimal
+from django.core.validators import MinValueValidator
 from django.db import models
 
 
@@ -28,3 +30,23 @@ class Product(models.Model):
 
     def __str__(self):
         return self.name
+
+class ProductVariant(models.Model):
+    SIZE_CHOICES = [
+        ('Half loaf', 'Half loaf'),
+        ('Full loaf', 'Full loaf'),
+        ('6 inch', '6 inch'),
+        ('8 inch', '8 inch'),
+    ]
+
+    product = models.ForeignKey(Product, on_delete=models.CASCADE)
+    size_label = models.CharField(max_length=20, choices=SIZE_CHOICES)
+    price = models.DecimalField(
+        max_digits=6,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal('0.01'))],
+    )
+    sku = models.CharField(max_length=254)
+
+    def __str__(self):
+        return f'{self.product.name} ({self.size_label})'
