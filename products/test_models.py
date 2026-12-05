@@ -124,3 +124,23 @@ class ProductVariantModelTests(TestCase):
         self.make_variant().save()
         self.product.delete()
         self.assertEqual(ProductVariant.objects.count(), 0)
+
+class ProductFixtureTests(TestCase):
+    fixtures = ['categories_1', 'products_1', 'variants_1']
+
+    def test_fixtures_load_the_expected_counts(self):
+        self.assertEqual(Category.objects.count(), 2)
+        self.assertEqual(Product.objects.count(), 10)
+        self.assertEqual(ProductVariant.objects.count(), 20)
+
+    def test_breads_come_in_half_and_full_loaves(self):
+        for product in Product.objects.filter(category__name='bread'):
+            labels = list(
+                product.variants.values_list('size_label', flat=True))
+            self.assertEqual(labels, ['Half loaf', 'Full loaf'], product.name)
+
+    def test_cakes_come_in_6_and_8_inch(self):
+        for product in Product.objects.filter(category__name='cakes'):
+            labels = list(
+                product.variants.values_list('size_label', flat=True))
+            self.assertEqual(labels, ['6 inch', '8 inch'], product.name)
