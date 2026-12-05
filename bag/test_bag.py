@@ -74,3 +74,41 @@ class AddBreadTests(BagTestCase):
         totals = self.totals_for(self.bag())
         self.assertEqual(totals['total'], Decimal('10.00'))
         self.assertEqual(totals['product_count'], 2)
+
+class IcedMessageTests(BagTestCase):
+
+    def test_cake_with_a_message_costs_two_pounds_more(self):
+        self.add(7, 13, iced_message='Happy Birthday')
+        totals = self.totals_for(self.bag())
+        self.assertEqual(totals['total'], Decimal('26.00'))
+
+    def test_cake_without_a_message_has_no_charge(self):
+        self.add(7, 13, iced_message='   ')
+        self.assertEqual(self.bag(), {'13|0|': 1})
+        totals = self.totals_for(self.bag())
+        self.assertEqual(totals['total'], Decimal('24.00'))
+
+    def test_extra_spaces_are_removed_from_the_message(self):
+        self.add(7, 13, iced_message='  Happy   Birthday  ')
+        self.assertEqual(self.bag(), {'13|0|Happy Birthday': 1})
+
+    def test_message_over_30_characters_is_refused(self):
+        response = self.add(7, 13, iced_message='x' * 31)
+        self.assertEqual(self.bag(), {})
+        self.assertIn(
+            'Iced messages can be up to 30 characters.',
+            self.message_texts(response),
+        )
+
+    def test_message_of_exactly_30_characters_is_accepted(self):
+        self.add(7, 13, iced_message='x' * 30)
+        self.assertEqual(self.bag(), {'13|0|' + 'x' * 30: 1})
+
+    def test_same_cake_with_two_messages_makes_two_lines(self):
+        self.add(7, 13, iced_message='Happy Birthday Sam')
+        self.add(7, 13, iced_message='Well done Priya')
+        self.assertEqual(len(self.bag()), 2)
+
+    def test_cakes_cannot_be_sliced(self):
+        self.add(7, 13, sliced='yes')
+        self.assertEqual(self.bag(), {'13|0|': 1})
