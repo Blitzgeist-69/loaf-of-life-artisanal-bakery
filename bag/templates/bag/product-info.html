@@ -1,5 +1,13 @@
 {# Adapted from Code Institute's Boutique Ado walkthrough #}
 
 <p class="my-0"><strong>{{ item.product.name }}</strong></p>
-<p class="my-0"><strong>Size: </strong>{% if item.product.has_sizes %}{{ item.size|upper }}{% else %}N/A{% endif %}</p>
-<p class="my-0 small text-muted">SKU: {{ item.product.sku|upper }}</p>
+<p class="my-0"><strong>Size: </strong>{{ item.variant.size_label }}</p>
+{% if item.is_cake %}
+    {% if item.message %}
+    <p class="my-0"><strong>Iced message: </strong>"{{ item.message }}" (+£2.00)</p>
+    {% endif %}
+{% else %}
+    <p class="my-0"><strong>Sliced: </strong>{% if item.sliced %}Yes{% else %}No{% endif %}</p>
+{% endif %}
+<p class="my-0 small text-muted">SKU: {{ item.variant.sku }}</p>
+
