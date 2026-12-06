@@ -19,6 +19,7 @@ class Category(models.Model):
     def get_friendly_name(self):
         return self.friendly_name
 
+
 class Product(models.Model):
     category = models.ForeignKey(
         'Category', null=True, blank=True, on_delete=models.SET_NULL)
@@ -30,6 +31,7 @@ class Product(models.Model):
 
     def __str__(self):
         return self.name
+
 
 class ProductVariant(models.Model):
     SIZE_CHOICES = [

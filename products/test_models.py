@@ -57,6 +57,7 @@ class ProductModelTests(TestCase):
         field_names = [field.name for field in Product._meta.get_fields()]
         self.assertNotIn('price', field_names)
 
+
 class ProductVariantModelTests(TestCase):
 
     def setUp(self):
@@ -124,6 +125,7 @@ class ProductVariantModelTests(TestCase):
         self.make_variant().save()
         self.product.delete()
         self.assertEqual(ProductVariant.objects.count(), 0)
+
 
 class ProductFixtureTests(TestCase):
     fixtures = ['categories_1', 'products_1', 'variants_1']
