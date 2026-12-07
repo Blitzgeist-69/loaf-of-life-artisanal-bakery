@@ -9,7 +9,7 @@ Order date: {{ order.date|date:"j F Y, H:i" }}
 {% endfor %}
 Total paid: £{{ order.grand_total }}
 
-We'll have your order ready to collect from the bakery.
+{% if order.collection_slot %}Collect from the bakery on {{ order.collection_slot.date|date:"l j F Y" }} between {{ order.collection_slot.start_time|time:"H:i" }} and {{ order.collection_slot.end_time|time:"H:i" }}.{% endif %}
 
 If you have any questions, contact us at {{ contact_email }}.
 

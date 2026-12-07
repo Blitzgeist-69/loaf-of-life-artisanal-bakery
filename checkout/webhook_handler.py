@@ -8,6 +8,7 @@ from django.conf import settings
 from .models import Order
 from .utils import create_line_items
 from profiles.models import UserProfile
+from collections_app.slots import find_slot
 
 import stripe
 
@@ -53,6 +54,7 @@ class StripeWH_Handler:
         pid = intent.id
         bag = intent.metadata.bag
         save_info = intent.metadata.save_info
+        slot = find_slot(intent.metadata.get('slot'))
 
         # Get the customer's details from the payment method
         payment_method = stripe.PaymentMethod.retrieve(intent.payment_method)
@@ -93,6 +95,7 @@ class StripeWH_Handler:
                 full_name=billing_details.name,
                 email=billing_details.email,
                 phone_number=billing_details.phone,
+                collection_slot=slot,
                 original_bag=bag,
                 stripe_pid=pid,
             )

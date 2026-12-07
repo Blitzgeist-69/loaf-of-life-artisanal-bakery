@@ -17,15 +17,15 @@ class OrderAdmin(admin.ModelAdmin):
                        'discount_amount', 'grand_total',
                        'original_bag', 'stripe_pid',)
 
-    fields = ('order_number', 'user_profile', 'date', 'status',
+    fields = ('order_number', 'user_profile', 'date', 'status', 'collection_slot',
               'full_name', 'email', 'phone_number', 'order_total',
               'discount_amount', 'grand_total', 'original_bag',
               'stripe_pid',)
 
-    list_display = ('order_number', 'date', 'full_name',
+    list_display = ('order_number', 'date', 'collection_slot', 'full_name',
                     'status', 'grand_total',)
 
-    list_filter = ('status',)
+    list_filter = ('status', 'collection_slot__date',)
 
     ordering = ('-date',)
 

@@ -49,12 +49,22 @@
                     </div>
                     <div class="row">
                         <div class="col-12 col-md-4">
-                            <p class="mb-0 text-black font-weight-bold">Status</p>
+                            <p class="mb-0 text-black font-weight-bold">Status</p>                                                     
                         </div>
                         <div class="col-12 col-md-8 text-md-right">
                             <p class="mb-0">{{ order.get_status_display }}</p>
                         </div>
                     </div>
+                    {% if order.collection_slot %}
+                    <div class="row">
+                        <div class="col-12 col-md-4">
+                            <p class="mb-0 text-black font-weight-bold">Collection</p>
+                        </div>
+                        <div class="col-12 col-md-8 text-md-right">
+                            <p class="mb-0">{{ order.collection_slot.date|date:"l j F Y" }}, {{ order.collection_slot.start_time|time:"H:i" }} to {{ order.collection_slot.end_time|time:"H:i" }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
 
                     <h3 class="h6 text-muted mt-3">Items</h3>
                     {% for item in order.lineitems.all %}
