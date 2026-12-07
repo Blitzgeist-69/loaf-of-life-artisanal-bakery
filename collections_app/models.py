@@ -37,6 +37,11 @@ class CollectionSlot(models.Model):
         return timezone.make_aware(
             datetime.combine(self.date, self.start_time))
 
+    def is_full(self):
+        """True when orders that aren't cancelled fill every place."""
+        booked = self.orders.exclude(status='cancelled').count()
+        return booked >= self.capacity
+
     def __str__(self):
         return (f'{self.date:%a %d %b %Y}, '
                 f'{self.start_time:%H:%M} to {self.end_time:%H:%M}')

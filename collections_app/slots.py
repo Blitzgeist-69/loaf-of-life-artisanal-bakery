@@ -39,6 +39,7 @@ def create_missing_slots(today=None):
                 created += 1
     return created
 
+
 def earliest_collection(has_cake, now=None):
     """
     The earliest date and time an order can be collected.
@@ -75,3 +76,15 @@ def bookable_slots(has_cake, now=None):
         if slot.date.weekday() != SUNDAY
         and slot.start_datetime() >= earliest
     ]
+
+
+def slot_is_bookable(slot, has_cake, now=None):
+    """True if this slot can be booked for this bag right now."""
+    return slot in bookable_slots(has_cake, now) and not slot.is_full()
+
+
+def find_slot(slot_id):
+    """Return the slot with this id, or None if the id isn't valid."""
+    if not str(slot_id).isdigit():
+        return None
+    return CollectionSlot.objects.filter(pk=slot_id).first()

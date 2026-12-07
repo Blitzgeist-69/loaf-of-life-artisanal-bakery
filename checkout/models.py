@@ -26,6 +26,9 @@ class Order(models.Model):
     full_name = models.CharField(max_length=50)
     email = models.EmailField(max_length=254)
     phone_number = models.CharField(max_length=20)
+    collection_slot = models.ForeignKey(
+        'collections_app.CollectionSlot', on_delete=models.PROTECT,
+        null=True, blank=True, related_name='orders') 
     date = models.DateTimeField(auto_now_add=True)
     status = models.CharField(
         max_length=10, choices=STATUS_CHOICES, default='paid')
