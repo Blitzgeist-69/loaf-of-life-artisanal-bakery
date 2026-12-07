@@ -1,15 +1,21 @@
-from datetime import date, time
+from datetime import date, time, datetime
 
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.test import TestCase
+from django.utils import timezone
 
 from .models import CollectionSlot
-from .slots import create_missing_slots
+from .slots import create_missing_slots, bookable_slots
 
 # The tests use a fixed week so the results never change:
 # Monday 7 December 2026 is "today". Sundays are 13 and 20 December.
 TODAY = date(2026, 12, 7)
+
+
+def uk_time(day, hour, minute=0):
+    """A UK date and time in December 2026."""
+    return timezone.make_aware(datetime(2026, 12, day, hour, minute))
 
 
 class CollectionSlotModelTests(TestCase):
@@ -90,3 +96,52 @@ class SlotGeneratorTests(TestCase):
         self.assertEqual(slot.capacity, 2)
         self.assertFalse(slot.is_active)
         self.assertEqual(CollectionSlot.objects.count(), 60)
+
+
+class LeadTimeTests(TestCase):
+
+    def setUp(self):
+        create_missing_slots(today=TODAY)
+
+    def first_slot(self, has_cake, now):
+        return bookable_slots(has_cake, now=now)[0]
+
+    def test_bread_ordered_before_6pm_can_be_collected_tomorrow(self):
+        slot = self.first_slot(False, uk_time(7, 17, 59))
+        self.assertEqual(slot.date, date(2026, 12, 8))
+        self.assertEqual(slot.start_time, time(8, 0))
+
+    def test_bread_ordered_at_6pm_waits_until_the_day_after(self):
+        slot = self.first_slot(False, uk_time(7, 18, 0))
+        self.assertEqual(slot.date, date(2026, 12, 9))
+        self.assertEqual(slot.start_time, time(8, 0))
+
+    def test_cakes_need_48_hours_notice(self):
+        slot = self.first_slot(True, uk_time(7, 10, 0))
+        self.assertEqual(slot.date, date(2026, 12, 9))
+        self.assertEqual(slot.start_time, time(10, 0))
+
+    def test_cake_notice_ending_on_sunday_moves_to_monday(self):
+        slot = self.first_slot(True, uk_time(11, 15, 0))
+        self.assertEqual(slot.date, date(2026, 12, 14))
+        self.assertEqual(slot.start_time, time(8, 0))
+
+    def test_sunday_slots_are_never_offered(self):
+        CollectionSlot.objects.create(
+            date=date(2026, 12, 13), start_time=time(8, 0),
+            end_time=time(10, 0))
+        slots = bookable_slots(False, now=uk_time(7, 10, 0))
+        self.assertFalse(any(s.date.weekday() == 6 for s in slots))
+
+    def test_nothing_is_offered_more_than_14_days_ahead(self):
+        CollectionSlot.objects.create(
+            date=date(2026, 12, 22), start_time=time(8, 0),
+            end_time=time(10, 0))
+        slots = bookable_slots(False, now=uk_time(7, 10, 0))
+        self.assertEqual(slots[-1].date, date(2026, 12, 21))
+
+    def test_deactivated_slots_are_not_offered(self):
+        CollectionSlot.objects.filter(
+            date=date(2026, 12, 8)).update(is_active=False)
+        slot = self.first_slot(False, uk_time(7, 10, 0))
+        self.assertEqual(slot.date, date(2026, 12, 9))
