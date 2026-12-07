@@ -12,14 +12,35 @@ from products.models import ProductVariant
 from profiles.forms import UserProfileForm
 from profiles.models import UserProfile
 from bag.contexts import bag_contents
+from collections_app.slots import (
+    bookable_slots, create_missing_slots, find_slot, slot_is_bookable
+)
 from .utils import create_line_items
 
 import stripe
 import json
 
 
+def bag_has_cake(request):
+    """True if any line in the session bag is a cake."""
+    bag_items = bag_contents(request)['bag_items']
+    return any(item['is_cake'] for item in bag_items)
+
+
 @require_POST
 def cache_checkout_data(request):
+    """
+    Runs just before the card is charged. Checks the chosen
+    collection slot, then saves the bag and slot on the Stripe
+    payment so the webhook can rebuild the order if needed.
+    """
+    slot = find_slot(request.POST.get('collection_slot'))
+    if slot is None or not slot_is_bookable(slot, bag_has_cake(request)):
+        messages.error(request, (
+            'Sorry, that collection time is no longer available. '
+            'Please choose another time.'))
+        return HttpResponse(status=400)
+
     try:
         pid = request.POST.get('client_secret').split('_secret')[0]
         stripe.api_key = settings.STRIPE_SECRET_KEY
@@ -27,6 +48,7 @@ def cache_checkout_data(request):
             'bag': json.dumps(request.session.get('bag', {})),
             'save_info': request.POST.get('save_info'),
             'username': request.user,
+            'slot': str(slot.id),
         })
         return HttpResponse(status=200)
     except Exception as e:
@@ -57,6 +79,8 @@ def checkout(request):
             client_secret = request.POST.get('client_secret', '')
             order.stripe_pid = client_secret.split('_secret')[0]
             order.original_bag = json.dumps(bag)
+            order.collection_slot = find_slot(
+                request.POST.get('collection_slot'))
             order.save()
             try:
                 create_line_items(order, bag)
@@ -99,11 +123,16 @@ def checkout(request):
             'Stripe public key is missing. '
             'Did you forget to set it in your environment?'))
 
+    create_missing_slots()
+    has_cake = bag_has_cake(request)
+
     template = 'checkout/checkout.html'
     context = {
         'order_form': order_form,
         'stripe_public_key': stripe_public_key,
         'client_secret': intent.client_secret,
+        'slots': bookable_slots(has_cake),
+        'has_cake': has_cake,
     }
 
     return render(request, template, context)

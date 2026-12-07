@@ -92,6 +92,31 @@
                             {% endif %}
                         </div>
                     </fieldset>
+                    <fieldset class="rounded px-3 mb-5">
+                        <legend class="fieldset-label small text-black px-2 w-auto">Collection</legend>
+                        {% if slots %}
+                            <label for="id_collection_slot" class="font-weight-bold">Collection time</label>
+                            <select class="form-control rounded-0" name="collection_slot" id="id_collection_slot" required>
+                                <option value="">Choose a collection time</option>
+                                {% regroup slots by date as slots_by_day %}
+                                {% for day in slots_by_day %}
+                                <optgroup label="{{ day.grouper|date:'l j F' }}">
+                                    {% for slot in day.list %}
+                                    <option value="{{ slot.id }}" {% if slot.is_full %}disabled{% endif %}>
+                                        {{ slot.start_time|time:'H:i' }} to {{ slot.end_time|time:'H:i' }}{% if slot.is_full %} (Full){% endif %}
+                                    </option>
+                                    {% endfor %}
+                                </optgroup>
+                                {% endfor %}
+                            </select>
+                            <p class="small text-muted mt-2 mb-3">
+                                {% if has_cake %}Cakes need 48 hours' notice.{% else %}Bread ordered before 6pm can be collected from tomorrow.{% endif %}
+                                Collect from the bakery, Monday to Saturday.
+                            </p>
+                        {% else %}
+                            <p>Sorry, there are no collection times available right now. Please email hello@loafoflife.example.</p>
+                        {% endif %}
+                    </fieldset>
                     <fieldset class="px-3">
                         <legend class="fieldset-label small text-black px-2 w-auto">Payment</legend>
                         <div class="mb-3" id="card-element"></div>
