@@ -5,8 +5,9 @@ from django.db import IntegrityError, transaction
 from django.test import TestCase
 from django.utils import timezone
 
+from checkout.models import Order
 from .models import CollectionSlot
-from .slots import create_missing_slots, bookable_slots
+from .slots import create_missing_slots, bookable_slots, slot_is_bookable
 
 # The tests use a fixed week so the results never change:
 # Monday 7 December 2026 is "today". Sundays are 13 and 20 December.
@@ -145,3 +146,49 @@ class LeadTimeTests(TestCase):
             date=date(2026, 12, 8)).update(is_active=False)
         slot = self.first_slot(False, uk_time(7, 10, 0))
         self.assertEqual(slot.date, date(2026, 12, 9))
+
+
+class FullSlotTests(TestCase):
+
+    def setUp(self):
+        create_missing_slots(today=TODAY)
+        self.slot = CollectionSlot.objects.get(
+            date=date(2026, 12, 9), start_time=time(12, 0))
+        self.slot.capacity = 2
+        self.slot.save()
+        self.now = uk_time(7, 10, 0)
+
+    def book(self, status='paid'):
+        Order.objects.create(
+            full_name='Test Customer',
+            email='test@example.com',
+            phone_number='07700900000',
+            collection_slot=self.slot,
+            status=status,
+        )
+
+    def test_slot_with_room_can_be_booked(self):
+        self.book()
+        self.assertFalse(self.slot.is_full())
+        self.assertTrue(slot_is_bookable(self.slot, False, now=self.now))
+
+    def test_slot_at_capacity_is_full_and_cannot_be_booked(self):
+        self.book()
+        self.book()
+        self.assertTrue(self.slot.is_full())
+        self.assertFalse(slot_is_bookable(self.slot, False, now=self.now))
+
+    def test_cancelled_orders_free_their_place(self):
+        self.book()
+        self.book(status='cancelled')
+        self.assertFalse(self.slot.is_full())
+
+    def test_full_slot_is_still_listed_so_it_can_show_as_full(self):
+        self.book()
+        self.book()
+        self.assertIn(self.slot, bookable_slots(False, now=self.now))
+
+    def test_slot_too_soon_for_a_cake_cannot_be_booked(self):
+        tomorrow = CollectionSlot.objects.get(
+            date=date(2026, 12, 8), start_time=time(8, 0))
+        self.assertFalse(slot_is_bookable(tomorrow, True, now=self.now))
