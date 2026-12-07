@@ -1,6 +1,8 @@
+from datetime import datetime
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
+from django.utils import timezone
 
 
 class CollectionSlot(models.Model):
@@ -29,6 +31,11 @@ class CollectionSlot(models.Model):
         if self.date and self.date.weekday() == 6:
             raise ValidationError(
                 {'date': 'The bakery is closed on Sundays.'})
+
+    def start_datetime(self):
+        """The slots start as a UK date and time."""
+        return timezone.make_aware(
+            datetime.combine(self.date, self.start_time))
 
     def __str__(self):
         return (f'{self.date:%a %d %b %Y}, '

@@ -1,5 +1,5 @@
 # Collection slot rules for Loaf of Life
-from datetime import time, timedelta
+from datetime import time, timedelta, datetime
 
 from django.utils import timezone
 
@@ -14,6 +14,8 @@ SLOT_TIMES = [
 ]
 BOOKING_WINDOW_DAYS = 14
 SUNDAY = 6  # Python's weekday(): Monday is 0, Sunday is 6
+BREAD_CUTOFF = time(18, 0)
+CAKE_NOTICE = timedelta(hours=48)
 
 
 def create_missing_slots(today=None):
@@ -36,3 +38,40 @@ def create_missing_slots(today=None):
             if was_created:
                 created += 1
     return created
+
+def earliest_collection(has_cake, now=None):
+    """
+    The earliest date and time an order can be collected.
+    Bread: tomorrow if ordered before 6pm, otherwise the day after.
+    Cakes: at least 48 hours from now.
+    """
+    if now is None:
+        now = timezone.localtime()
+    days = 1 if now.time() < BREAD_CUTOFF else 2
+    earliest = timezone.make_aware(
+        datetime.combine(now.date() + timedelta(days=days), time(0, 0)))
+    if has_cake:
+        earliest = max(earliest, now + CAKE_NOTICE)
+    return earliest
+
+
+def bookable_slots(has_cake, now=None):
+    """
+    The slots to show at checkout: active, not Sunday, within the
+    booking window and after the lead time. Full slots are included
+    so the page can show them as Full.
+    """
+    if now is None:
+        now = timezone.localtime()
+    earliest = earliest_collection(has_cake, now)
+    last_day = now.date() + timedelta(days=BOOKING_WINDOW_DAYS)
+    slots = CollectionSlot.objects.filter(
+        is_active=True,
+        date__gte=earliest.date(),
+        date__lte=last_day,
+    )
+    return [
+        slot for slot in slots
+        if slot.date.weekday() != SUNDAY
+        and slot.start_datetime() >= earliest
+    ]
