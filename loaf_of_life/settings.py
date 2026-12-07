@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     'bag',
     'checkout',
     'profiles.apps.ProfilesConfig',
+    'collections_app',
 
     # Other
     'crispy_forms',
