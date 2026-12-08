@@ -1,4 +1,7 @@
 from datetime import time, timedelta
+from unittest.mock import patch
+
+import stripe
 
 from django.contrib.auth.models import User
 from django.test import TestCase
@@ -87,3 +90,47 @@ class ChangeSlotTests(OrderTestCase):
         other_order = self.make_other_users_order()
         response = self.change(other_order, self.new_slot.id)
         self.assertEqual(response.status_code, 404)
+
+
+class CancelOrderTests(OrderTestCase):
+
+    def cancel(self, order):
+        url = reverse('cancel_order', args=[order.order_number])
+        return self.client.post(url)
+
+    @patch('profiles.views.stripe.Refund.create')
+    def test_cancel_before_cutoff_refunds_and_cancels(self, mock_refund):
+        self.cancel(self.order)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, 'cancelled')
+        mock_refund.assert_called_once_with(payment_intent='pi_test123')
+
+    @patch('profiles.views.stripe.Refund.create')
+    def test_cancel_after_cutoff_is_refused(self, mock_refund):
+        late_order = self.make_order(self.make_past_cutoff_slot())
+        self.cancel(late_order)
+        late_order.refresh_from_db()
+        self.assertEqual(late_order.status, 'paid')
+        mock_refund.assert_not_called()
+
+    @patch('profiles.views.stripe.Refund.create')
+    def test_failed_refund_leaves_the_order_paid(self, mock_refund):
+        mock_refund.side_effect = stripe.error.StripeError('Refund failed')
+        self.cancel(self.order)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, 'paid')
+
+    @patch('profiles.views.stripe.Refund.create')
+    def test_cancelling_frees_the_place_in_the_slot(self, mock_refund):
+        self.slot.capacity = 1
+        self.slot.save()
+        self.assertTrue(self.slot.is_full())
+        self.cancel(self.order)
+        self.assertFalse(self.slot.is_full())
+
+    @patch('profiles.views.stripe.Refund.create')
+    def test_another_users_order_cannot_be_cancelled(self, mock_refund):
+        other_order = self.make_other_users_order()
+        response = self.cancel(other_order)
+        self.assertEqual(response.status_code, 404)
+        mock_refund.assert_not_called()
