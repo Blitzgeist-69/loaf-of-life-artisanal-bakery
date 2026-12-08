@@ -1,14 +1,18 @@
 # Adapted from Code Institute's Boutique Ado walkthrough
 
 import uuid
+from datetime import datetime, time, timedelta
 from decimal import Decimal
 
 from django.conf import settings
 from django.db import models
 from django.db.models import Sum
+from django.utils import timezone
 
 from products.models import ProductVariant
 from profiles.models import UserProfile
+
+CHANGE_CUTOFF_TIME = time(18, 0)
 
 
 class Order(models.Model):
@@ -56,6 +60,31 @@ class Order(models.Model):
             Sum('lineitem_total'))['lineitem_total__sum'] or 0
         self.grand_total = self.order_total - self.discount_amount
         self.save()
+
+    def has_cake(self):
+        """True if any line on this order is a cake."""
+        return self.lineitems.filter(
+            variant__product__category__name='cakes').exists()
+
+    def change_cutoff(self):
+        """
+        The last moment the customer can change or cancel:
+        6pm the day before collection, or 6pm two days before
+        if the order contains a cake. None if there's no slot.
+        """
+        if self.collection_slot is None:
+            return None
+        days_before = 2 if self.has_cake() else 1
+        cutoff_date = self.collection_slot.date - timedelta(days=days_before)
+        return timezone.make_aware(
+            datetime.combine(cutoff_date, CHANGE_CUTOFF_TIME))
+
+    def can_be_changed(self, now=None):
+        """True if the order is paid and the cutoff hasn't passed."""
+        if now is None:
+            now = timezone.now()
+        cutoff = self.change_cutoff()
+        return self.status == 'paid' and cutoff is not None and now < cutoff
 
     def save(self, *args, **kwargs):
         """
