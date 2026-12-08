@@ -1,11 +1,15 @@
 # Adapted from Code Institute's Boutique Ado walkthrough
-
 from django.shortcuts import render
 
-# Create your views here.
+from products.models import Product
 
 
 def index(request):
-    """ A View to return the index page """
-
-    return render(request, 'home/index.html')
+    """ The home page, with three featured breads and three cakes """
+    context = {
+        'breads': Product.objects.filter(
+            category__name='bread').order_by('pk')[:3],
+        'cakes': Product.objects.filter(
+            category__name='cakes').order_by('pk')[:3],
+    }
+    return render(request, 'home/index.html', context)

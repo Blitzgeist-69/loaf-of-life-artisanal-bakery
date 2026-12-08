@@ -1,32 +1,138 @@
-{# Adapted from Code Institute's Boutique Ado walkthrough #}
-
 {% extends "base.html" %}
 {% load static %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'home/css/home.css' %}">
+{% endblock %}
 
 {% block page_header %}
     <div class="container header-container">
         <div class="row">
-            <div class="col">             
-            </div>
+            <div class="col"></div>
         </div>
     </div>
 {% endblock %}
 
 {% block content %}
-    <div class="container h-100">
-        <div class="row h-100">
-            <div class="col-12 col-md-8 col-lg-6 my-auto">
-                <h1 class="display-4 logo-font text-black">
-                    Artisan bread and celebration cakes, baked by hand, to order
-                </h1>
-                <p class="lead text-black">
-                    Choose your loaves online, pay securely and collect from the bakery at a time that suits you.
-                </p>
-                <div class="my-5">
-                    <a href="{% url 'products' %}?category=bread" class="shop-now-button btn btn-lg rounded-0 text-uppercase py-3 mr-2 mb-2">Order bread</a>
-                    <a href="{% url 'products' %}?category=cakes" class="shop-now-button btn btn-lg rounded-0 text-uppercase py-3 mb-2">Order cakes</a>                      
+<div class="container">
+
+    <!-- Hero -->
+    <section class="home-section row align-items-center" aria-labelledby="hero-heading">
+        <div class="col-12 col-lg-6 mb-4 mb-lg-0">
+            <h1 id="hero-heading" class="hero-heading">Artisan bread and celebration cakes, baked by hand, to order</h1>
+            <p class="lead">Choose your loaves online, pay securely and collect from the bakery at a time that suits you.</p>
+            <a href="{% url 'products' %}?category=bread" class="btn btn-choc btn-lg rounded-0 mr-2 mb-2">Order bread</a>
+            <a href="{% url 'products' %}?category=cakes" class="btn btn-outline-choc btn-lg rounded-0 mb-2">Order cakes</a>
+        </div>
+        <div class="col-12 col-lg-6">
+            <img src="{% static 'images/loaf-of-life-hero-image.webp' %}" alt="Freshly baked loaves on the bakery counter" class="hero-image">
+        </div>
+    </section>
+
+    <!-- How it works -->
+        <section class="home-section" id="how-it-works" aria-labelledby="how-heading">
+        <h2 id="how-heading">How it works</h2>
+        <div class="row">
+            <div class="col-12 col-md-4 mb-3">
+                <div class="home-card">
+                    <p class="step-number" aria-hidden="true">1.</p>
+                    <h3 class="h6 font-weight-bold">Choose</h3>
+                    <p class="mb-0">Pick your loaves and cakes, the size and any options.</p>
+                </div>
+            </div>
+            <div class="col-12 col-md-4 mb-3">
+                <div class="home-card">
+                    <p class="step-number" aria-hidden="true">2.</p>
+                    <h3 class="h6 font-weight-bold">Pay online</h3>
+                    <p class="mb-0">Pay securely and pick a collection time. Bread from the next day, cakes with 48 hours' notice.</p>
+                </div>
+            </div>
+            <div class="col-12 col-md-4 mb-3">
+                <div class="home-card">
+                    <p class="step-number" aria-hidden="true">3.</p>
+                    <h3 class="h6 font-weight-bold">Collect</h3>
+                    <p class="mb-0">Pick up your order fresh from the bakery, Monday to Saturday.</p>
                 </div>
             </div>
         </div>
-    </div>
+    </section>
+
+    <!-- Our bread -->
+    <section class="home-section" aria-labelledby="bread-heading">
+        <div class="d-flex justify-content-between align-items-baseline">
+            <h2 id="bread-heading">Our bread</h2>
+            <a href="{% url 'products' %}?category=bread" class="section-link">View all bread</a>
+        </div>
+        <div class="row">
+            {% for product in breads %}
+                {% include 'home/includes/product_card.html' %}
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Our cakes -->
+    <section class="home-section" aria-labelledby="cakes-heading">
+        <div class="d-flex justify-content-between align-items-baseline">
+            <h2 id="cakes-heading">Our cakes</h2>
+            <a href="{% url 'products' %}?category=cakes" class="section-link">View all cakes</a>
+        </div>
+        <div class="row">
+            {% for product in cakes %}
+                {% include 'home/includes/product_card.html' %}
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Register (logged-out visitors only) -->
+    {% if not user.is_authenticated %}
+    <section class="home-section" aria-labelledby="register-heading">
+        <div class="register-panel">
+            <h2 id="register-heading" class="h4 text-center">Register for 10% off your first order</h2>
+            <div class="row mt-3">
+                <div class="col-12 col-md-6">
+                    <ul class="mb-0">
+                        <li>A 10% welcome code once you confirm your email</li>
+                        <li>See your order history</li>
+                    </ul>
+                </div>
+                <div class="col-12 col-md-6">
+                    <ul class="mb-0">
+                        <li>Change or cancel until 6pm the day before collection</li>
+                        <li>Review products you've bought</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="text-center mt-3">
+                <a href="{% url 'account_signup' %}" class="btn btn-choc rounded-0 mr-2">Register</a>
+                <a href="{% url 'account_login' %}" class="section-link">or log in</a>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Visit us -->
+    <section class="home-section row" id="visit-us" aria-labelledby="visit-heading">
+        <div class="col-12 col-md-5 mb-4">
+            <h2 id="visit-heading">Visit us</h2>
+            <address>
+                Loaf of Life<br>
+                123 The High Street<br>
+                The Town<br>
+                The County<br>
+                AA1 1AA
+            </address>
+            <h3 class="h6 font-weight-bold">Opening hours</h3>
+            <p>Monday to Saturday, 8am to 5pm<br>Closed on Sunday</p>
+            <a href="https://www.google.com/maps/dir/?api=1&amp;destination=53.021250,-2.120722" target="_blank" rel="noopener" class="btn btn-outline-choc rounded-0">
+                Get directions (opens in new tab)
+            </a>
+        </div>
+        <div class="col-12 col-md-7">
+            <iframe class="map-frame" title="Map showing where to find Loaf of Life"
+                src="https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d2399.950255424936!2d-2.123296923048392!3d53.02125719899733!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zNTPCsDAxJzE2LjUiTiAywrAwNycxNC42Ilc!5e0!3m2!1sen!2suk!4v1796766007114!5m2!1sen!2suk"
+                allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        </div>
+    </section>
+
+</div>
 {% endblock %}

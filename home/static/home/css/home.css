@@ -1,0 +1,71 @@
+/* Home page styles for Loaf of Life */
+
+.home-section {
+    padding: 2rem 0;
+}
+
+.hero-heading {
+    font-size: 2.5rem;
+    font-weight: 700;
+}
+
+.hero-image {
+    width: 100%;
+    max-height: 420px;
+    object-fit: cover;
+    border: 1px solid var(--brass);
+}
+
+.home-card {
+    background: var(--oat);
+    border: 1px solid var(--brass);
+    height: 100%;
+    padding: 1.5rem;
+}
+
+.home-card img {
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    width: 100%;
+}
+
+.step-number {
+    color: var(--dark-brass);
+    font-family: var(--heading-font);
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.section-link {
+    color: var(--dark-brass);
+    text-decoration: underline;
+}
+
+.section-link:hover,
+.section-link:focus {
+    color: var(--dark-chocolate);
+}
+
+.register-panel {
+    background: var(--oat);
+    border: 1px solid var(--brass);
+    padding: 2rem;
+}
+
+.map-frame {
+    border: 1px solid var(--brass);
+    height: 320px;
+    width: 100%;
+}
+
+/* Stop the fixed header covering "Visit us" when linked from the nav */
+#visit-us, #how-it-works {
+    scroll-margin-top: 180px;
+}
+
+@media (max-width: 575px) {
+    .hero-heading {
+        font-size: 1.9rem;
+    }
+}

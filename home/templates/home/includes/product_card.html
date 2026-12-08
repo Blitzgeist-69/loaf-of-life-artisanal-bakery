@@ -1,0 +1,16 @@
+<div class="col-12 col-md-4 mb-4">
+    <div class="home-card text-center">
+        {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="img-fluid mb-3" loading="lazy">
+        {% else %}
+            <img src="{{ MEDIA_URL }}noimage.png" alt="{{ product.name }}" class="img-fluid mb-3" loading="lazy">
+        {% endif %}
+        <div class="d-flex justify-content-between">
+            <h3 class="h6 font-weight-bold mb-0 text-left">{{ product.name }}</h3>
+            <p class="mb-0 text-nowrap ml-2">from £{{ product.variants.first.price }}</p>
+        </div>
+        <a href="{% url 'product_detail' product.id %}" class="btn btn-outline-choc rounded-0 mt-3">
+            View<span class="sr-only"> {{ product.name }}</span>
+        </a>
+    </div>
+</div>

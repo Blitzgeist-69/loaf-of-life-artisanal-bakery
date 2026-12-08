@@ -1,166 +1,254 @@
-{# Adapted from Code Institute's Boutique Ado walkthrough #}
-
-{% load static %}
+{# Adapted from Code Institute's Boutique Ado walkthrough #} {% load static %}
 
 <!doctype html>
 <html lang="en">
+    <head>
+        {% block meta %}
+        <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+        {% endblock %} {% block extra_meta %} {% endblock %} {% block corecss %}
+        <link
+            rel="stylesheet"
+            href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css"
+            integrity="sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh"
+            crossorigin="anonymous"
+        />
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Playfair+Display:wght@500;700&display=swap">
+        <link rel="stylesheet" href="{% static 'css/base.css' %}" />
+        {% endblock %} {% block extra_css %} {% endblock %} {% block corejs %}
+        <!-- Add your kit code -->
+        <script src="https://kit.fontawesome.com/5c6ebc3ae9.js" crossorigin="anonymous"></script>
+        <script
+            src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js"
+            integrity="sha256-9/aliU8dGd2tb6OSsuzixeV4y/faTqgFtohetphbbj0="
+            crossorigin="anonymous"
+        ></script>
+        <script
+            src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js"
+            integrity="sha384-Q6E9RHvbIyZFJoft+2mJbHaEWldlvI9IOYy5n3zV9zzTtmI3UksdQRVvoxMfooAo"
+            crossorigin="anonymous"
+        ></script>
+        <script
+            src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.min.js"
+            integrity="sha384-wfSDF2E50Y2D1uUdj0O3uMBJnjuUD4Ih7YwaYd1iqfktj0Uod8GCExl3Og8ifwB6"
+            crossorigin="anonymous"
+        ></script>
+        <!-- Stripe -->
+        <script src="https://js.stripe.com/v3/"></script>
+        {% endblock %} {% block extra_js %} {% endblock %}
 
-<head>
+        <link rel="icon" type="image/svg+xml" href="{% static 'images/favicon.svg' %}" />
+        <title>Loaf of Life {% block extra_title %}{% endblock %}</title>
+    </head>
 
-  {% block meta %}
-  <meta http-equiv="X-UA-Compatible" content="ie=edge">
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-  {% endblock %}
+    <body class="d-flex flex-column min-vh-100">
+        <a class="sr-only sr-only-focusable skip-link" href="#main-content">Skip to main content</a>
 
-  {% block extra_meta %}
-  {% endblock %}
+        <header class="site-header fixed-top">
+            <nav class="navbar navbar-expand-lg px-lg-4" aria-label="Main">
+                <a class="navbar-brand logo-font site-logo" href="{% url 'home' %}">Loaf of Life</a>
 
-  {% block corecss %}
-  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css"
-    integrity="sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh" crossorigin="anonymous">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Lato&display=swap">
-  <link rel="stylesheet" href="{% static 'css/base.css' %}">
-  {% endblock %}
+                <a class="nav-bag d-lg-none ml-auto mr-3" href="{% url 'view_bag' %}">
+                    <i class="fas fa-shopping-bag" aria-hidden="true"></i>
+                    <span class="sr-only">Bag:</span> ({{ product_count }}) £{{
+                    grand_total|floatformat:2 }}
+                </a>
 
-  {% block extra_css %}
-  {% endblock %}
+                <button
+                    class="navbar-toggler rounded-0"
+                    type="button"
+                    data-toggle="collapse"
+                    data-target="#main-nav"
+                    aria-controls="main-nav"
+                    aria-expanded="false"
+                    aria-label="Toggle navigation"
+                >
+                    <i class="fas fa-bars" aria-hidden="true"></i>
+                </button>
 
-  {% block corejs %}
-  <!-- Add your kit code -->
-  <script src="https://kit.fontawesome.com/5c6ebc3ae9.js" crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js"
-    integrity="sha256-9/aliU8dGd2tb6OSsuzixeV4y/faTqgFtohetphbbj0=" crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js"
-    integrity="sha384-Q6E9RHvbIyZFJoft+2mJbHaEWldlvI9IOYy5n3zV9zzTtmI3UksdQRVvoxMfooAo"
-    crossorigin="anonymous"></script>
-  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.min.js"
-    integrity="sha384-wfSDF2E50Y2D1uUdj0O3uMBJnjuUD4Ih7YwaYd1iqfktj0Uod8GCExl3Og8ifwB6"
-    crossorigin="anonymous"></script>
-  <!-- Stripe -->
-  <script src="https://js.stripe.com/v3/"></script>
-  {% endblock %}
+                <div class="collapse navbar-collapse" id="main-nav">
+                    {% include 'includes/main-nav.html' %}
 
-  {% block extra_js %}
-  {% endblock %}
+                    <form
+                        class="site-search my-2 my-lg-0 mx-lg-3"
+                        method="GET"
+                        action="{% url 'products' %}"
+                        role="search"
+                    >
+                        <label for="site-search-input" class="sr-only"
+                            >Search bread and cakes</label
+                        >
+                        <div class="input-group">
+                            <input
+                                id="site-search-input"
+                                class="form-control rounded-0"
+                                type="search"
+                                name="q"
+                                placeholder="Search bread and cakes"
+                            />
+                            <div class="input-group-append">
+                                <button
+                                    class="btn btn-choc rounded-0"
+                                    type="submit"
+                                    aria-label="Search"
+                                >
+                                    <i class="fas fa-search" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
 
-  <link rel="icon" type="image/svg+xml" href="{% static 'images/favicon.svg' %}">
-  <title>Loaf of Life {% block extra_title %}{% endblock %}</title>
-</head>
+                    <ul class="navbar-nav">
+                        {% if request.user.is_superuser %}
+                        <li class="nav-item dropdown">
+                            <a
+                                class="nav-link dropdown-toggle"
+                                href="#"
+                                id="staff-menu"
+                                role="button"
+                                data-toggle="dropdown"
+                                aria-haspopup="true"
+                                aria-expanded="false"
+                                >Staff menu</a
+                            >
+                            <div
+                                class="dropdown-menu dropdown-menu-right rounded-0"
+                                aria-labelledby="staff-menu"
+                            >
+                                <a class="dropdown-item" href="{% url 'add_product' %}"
+                                    >Add a product</a
+                                >
+                                <a class="dropdown-item" href="{% url 'admin:index' %}"
+                                    >Django admin</a
+                                >
+                            </div>
+                        </li>
+                        {% endif %}
+                        <li class="nav-item dropdown">
+                            <a
+                                class="nav-link dropdown-toggle"
+                                href="#"
+                                id="account-menu"
+                                role="button"
+                                data-toggle="dropdown"
+                                aria-haspopup="true"
+                                aria-expanded="false"
+                                >My account</a
+                            >
+                            <div
+                                class="dropdown-menu dropdown-menu-right rounded-0"
+                                aria-labelledby="account-menu"
+                            >
+                                {% if request.user.is_authenticated %}
+                                <a class="dropdown-item" href="{% url 'profile' %}"
+                                    >My profile and orders</a
+                                >
+                                <a class="dropdown-item" href="{% url 'account_logout' %}"
+                                    >Log out</a
+                                >
+                                {% else %}
+                                <a class="dropdown-item" href="{% url 'account_signup' %}"
+                                    >Register</a
+                                >
+                                <a class="dropdown-item" href="{% url 'account_login' %}">Log in</a>
+                                {% endif %}
+                            </div>
+                        </li>
+                        <li class="nav-item d-none d-lg-block">
+                            <a class="nav-link nav-bag" href="{% url 'view_bag' %}">
+                                <i class="fas fa-shopping-bag" aria-hidden="true"></i>
+                                Bag ({{ product_count }}) £{{ grand_total|floatformat:2 }}
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+            <p class="site-banner text-center mb-0">Order online, collect fresh from the bakery</p>
+        </header>
 
-<body>
-  <header class="container-fluid fixed-top">
-    <div id="topnav" class="row bg-white pt-lg-2 d-none d-lg-flex">
-      <div class="col-12 col-lg-4 my-auto py-1 py-lg-0 text-center text-lg-left">
-        <a href="{% url 'home' %}" class="nav-link main-logo-link">
-          <h2 class="logo-font text-black my-0"><strong>Loaf of Life</strong></h2>
-        </a>
-      </div>
-      <div class="col-12 col-lg-4 my-auto py-1 py-lg-0">
-        <form method="GET" action="{% url 'products' %}">
-          {% csrf_token %}
-          <div class="input-group w-100">
-            <input class="form-control border border-black rounded-0" type="text" name="q"
-              placeholder="Search our site">
-            <div class="input-group-append">
-              <button class="form-control btn btn-black border border-black rounded-0" type="submit">
-                <span class="icon">
-                  <i class="fas fa-search"></i>
-                </span>
-              </button>
-            </div>
-          </div>
-        </form>
-      </div>
-      <div class="col-12 col-lg-4 my-auto py-1 py-lg-0">
-        <ul class="list-inline list-unstyled text-center text-lg-right my-0">
-          <li class="list-inline-item dropdown">
-            <a class="text-black nav-link" href="#" id="user-options" data-toggle="dropdown" aria-haspopup="true"
-              aria-expanded="false">
-              <div class="text-center">
-                <div><i class="fas fa-user fa-lg"></i></div>
-                <p class="my-0">My Account</p>
-              </div>
-            </a>
-            <div class="dropdown-menu border-0" aria-labelledby="user-options">
-              {% if request.user.is_authenticated %}
-              {% if request.user.is_superuser %}
-              <a href="{% url 'add_product' %}" class="dropdown-item">Product Management</a>
-              {% endif %}
-              <a href="{% url 'profile' %}" class="dropdown-item">My Profile</a>
-              <a href="{% url 'account_logout' %}" class="dropdown-item">Logout</a>
-              {% else %}
-              <a href="{% url 'account_signup' %}" class="dropdown-item">Register</a>
-              <a href="{% url 'account_login' %}" class="dropdown-item">Login</a>
-              {% endif %}
-            </div>
-          </li>
-          <li class="list-inline-item">
-            <a class="{% if grand_total %}text-info font-weight-bold{% else %}text-black{% endif %} nav-link" href="{% url 'view_bag' %}">
-              <div class="text-center">
-                <div><i class="fas fa-shopping-bag fa-lg"></i></div>
-                <p class="my-0">
-                  {% if grand_total %}
-                  £{{ grand_total|floatformat:2 }}
-                  {% else %}
-                  £0.00
-                  {% endif %}
+        {% if messages %}
+        <div class="message-container">
+            {% for message in messages %} {% with message.level as level %} {% if level == 40 %} {%
+            include 'includes/toasts/toast_error.html' %} {% elif level == 30 %} {% include
+            'includes/toasts/toast_warning.html' %} {% elif level == 25 %} {% include
+            'includes/toasts/toast_success.html' %} {% else %} {% include
+            'includes/toasts/toast_info.html' %} {% endif %} {% endwith %} {% endfor %}
+        </div>
+        {% endif %} {% block page_header %} {% endblock %}
+
+        <main id="main-content" class="flex-grow-1">{% block content %} {% endblock %}</main>
+
+        <footer class="site-footer mt-5">
+            <div class="container py-4">
+                <div class="row">
+                    <div class="col-12 col-md-4 mb-3">
+                        <h2 class="h6">Visit us</h2>
+                        <address class="small mb-1">
+                            123 The High Street<br />The Town<br />The County<br />AA1 1AA
+                        </address>
+                        <p class="small mb-1">Open Monday to Saturday, 8am to 5pm</p>
+                        <a
+                            class="small"
+                            href="https://www.google.com/maps/dir/?api=1&amp;destination=53.021250,-2.120722"
+                            target="_blank"
+                            rel="noopener"
+                            >Get directions (opens in new tab)</a
+                        >
+                    </div>
+                    <div class="col-12 col-md-4 mb-3 text-md-center">
+                        <h2 class="h6">Help</h2>
+                        <p class="small mb-1">
+                            Large or event orders:
+                            <a href="mailto:hello@loafoflife.example">hello@loafoflife.example</a>
+                        </p>
+                        <a class="small" href="{% url 'home' %}#how-it-works"
+                            >How collection works</a
+                        >
+                    </div>
+                    <div class="col-12 col-md-4 mb-3 text-md-right">
+                        <h2 class="h6">Follow us</h2>
+                        <a
+                            href="https://www.instagram.com/"
+                            target="_blank"
+                            rel="noopener"
+                            class="social-link"
+                            aria-label="Instagram (opens in new tab)"
+                            ><i class="fab fa-instagram" aria-hidden="true"></i
+                        ></a>
+                        <a
+                            href="https://www.facebook.com/"
+                            target="_blank"
+                            rel="noopener"
+                            class="social-link"
+                            aria-label="Facebook (opens in new tab)"
+                            ><i class="fab fa-facebook" aria-hidden="true"></i
+                        ></a>
+                        <a
+                            href="https://x.com/"
+                            target="_blank"
+                            rel="noopener"
+                            class="social-link"
+                            aria-label="X (opens in new tab)"
+                            ><i class="fab fa-x-twitter" aria-hidden="true"></i
+                        ></a>
+                    </div>
+                </div>
+                <p class="small text-center mb-0 mt-2">
+                    &copy; 2026 Loaf of Life Artisanal Bakery. A fictional bakery created for a
+                    student project.
                 </p>
-              </div>
-            </a>
-          </li>
-        </ul>
-      </div>
-    </div>
-    <div class="row bg-white">
-      <nav class="navbar navbar-expand-lg navbar-light w-100">
-        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#main-nav"
-          aria-controls="main-nav" aria-expanded="false" aria-label="Toggle navigation">
-          <span class="navbar-toggler-icon"></span>
-        </button>
-        {% include 'includes/mobile-top-header.html' %}
-        {% include 'includes/main-nav.html' %}
-      </nav>
-    </div>
-    <div id="delivery-banner" class="row text-center">
-      <div class="col bg-black text-white">
-        <h4 class="logo-font my-1">Order online, collect fresh from the bakery</h4>
-      </div>
-    </div>
-  </header>
+            </div>
+        </footer>
 
-  {% if messages %}
-  <div class="message-container">
-      {% for message in messages %}
-          {% with message.level as level %}
-              {% if level == 40 %}
-                  {% include 'includes/toasts/toast_error.html' %}
-              {% elif level == 30 %}
-                  {% include 'includes/toasts/toast_warning.html' %}
-              {% elif level == 25 %}
-                  {% include 'includes/toasts/toast_success.html' %}
-              {% else %}
-                  {% include 'includes/toasts/toast_info.html' %}
-              {% endif %}
-          {% endwith %}
-      {% endfor %}
-  </div>
-  {% endif %}
+        {% block postloadjs %}
 
-  {% block page_header %}
-  {% endblock %}
+        <script type="text/javascript">
+            $(".toast").toast("show");
+        </script>
 
-  {% block content %}
-  {% endblock %}
-
-  {% block postloadjs %}
-
-  <script type="text/javascript">
-    $('.toast').toast('show');
-  </script>
-
-  {% endblock %}
-
-</body>
-
+        {% endblock %}
+    </body>
 </html>

@@ -1,15 +1,35 @@
 /* Adapted from Code Institute's Boutique Ado walkthrough */
 
+/* Loaf of Life palette and fonts */
+:root {
+    --cream: #FBF6EC;
+    --oat: #F1E6D2;
+    --dark-chocolate: #3B2418;
+    --milk-chocolate: #6B4A35;
+    --brass: #B08D57;
+    --dark-brass: #7A5C24;
+    --gold: #C9A227;
+    --success: #2E6B3A;
+    --error: #A3322A;
+    --heading-font: 'Playfair Display', Georgia, serif;
+    --body-font: 'Lato', sans-serif;
+}
+
 html {
     height: 100%;
 }
 
 body {
-    background: url('../images/loaf-of-life-hero-image.webp') no-repeat center center fixed;
-    background-size: cover;
-    height: calc(100vh - 164px);
-    color: #555;
-    font-family: 'Lato';
+    background: var(--cream);
+    color: var(--dark-chocolate);
+    font-family: var(--body-font);
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+h1, h2, h3, h4, .logo-font {
+    font-family: var(--heading-font);
+    color: var(--dark-chocolate);
 }
 
 /* from Bulma */
@@ -22,7 +42,7 @@ body {
 }
 
 .logo-font {
-    text-transform: uppercase;
+    text-transform: none;
 }
 
 .main-logo-link {
@@ -81,7 +101,7 @@ body {
 	top: 0;
 	left: 0;
 	position: fixed;
-	background: white;
+	background: var(--cream);
 	z-index: -1;
 }
 
@@ -112,7 +132,7 @@ input[name='q']::placeholder {
 
 .message-container {
     position: fixed;
-    top: 72px;
+    top: 120px;
     right: 15px;
     z-index: 99999999999;
 }
@@ -268,31 +288,9 @@ input[name='q']::placeholder {
 }
 
 
-/* fixed top navbar only on medium and up */
-@media (min-width: 992px) {
-    .fixed-top-desktop-only {
-        position: fixed;
-        top: 0;
-        right: 0;
-        left: 0;
-        z-index: 1030;
-    }
-
-    .header-container {
-        padding-top: 164px;
-    }
-}
-
 /* pad the top a bit when navbar is collapsed on mobile */
 @media (max-width: 991px) {
-    .header-container {
-        padding-top: 116px;
-    }
-
-    body {
-        height: calc(100vh - 116px);
-    }
-
+    
     .display-4.logo-font.text-black {
         font-size: 2rem;
     }
@@ -303,15 +301,6 @@ input[name='q']::placeholder {
 
     .nav-link i.fa-lg {
         font-size: 1rem;
-    }
-
-    .navbar-toggler {
-        padding: .6rem .6rem;
-        font-size: 1rem;
-    }
-
-    #delivery-banner h4 {
-        font-size: .9rem;
     }
 
     .btn.btn-outline-black.rounded-0,
@@ -328,4 +317,138 @@ input[name='q']::placeholder {
     .increment-qty, .decrement-qty {
         padding: .25rem .5rem !important;
     }
+}
+
+/* ---------------------------- Loaf of Life buttons */
+
+.btn-choc {
+    background: var(--dark-chocolate);
+    border: 2px solid var(--dark-chocolate);
+    color: var(--cream);
+}
+
+.btn-choc:hover,
+.btn-choc:focus {
+    background: var(--milk-chocolate);
+    border-color: var(--milk-chocolate);
+    color: var(--cream);
+}
+
+.btn-outline-choc {
+    background: transparent;
+    border: 2px solid var(--dark-chocolate);
+    color: var(--dark-chocolate);
+}
+
+.btn-outline-choc:hover,
+.btn-outline-choc:focus {
+    background: var(--dark-chocolate);
+    color: var(--cream);
+}
+
+/* ---------------------------- Header */
+
+.site-header {
+    background: var(--cream);
+    border-bottom: 1px solid var(--brass);
+}
+
+.header-container {
+    padding-top: 120px;
+}
+
+.site-logo {
+    color: var(--dark-chocolate);
+    font-size: 1.75rem;
+    font-weight: 700;
+}
+
+.site-logo:hover,
+.site-logo:focus {
+    color: var(--milk-chocolate);
+    text-decoration: none;
+}
+
+.site-header .nav-link,
+.nav-bag {
+    color: var(--dark-chocolate);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.site-header .nav-link:hover,
+.site-header .nav-link:focus,
+.nav-bag:hover,
+.nav-bag:focus {
+    color: var(--dark-brass);
+    text-decoration: underline;
+}
+
+.site-search .form-control {
+    border: 1px solid var(--dark-chocolate);
+}
+
+.navbar-toggler {
+    border: 1px solid var(--dark-chocolate);
+    color: var(--dark-chocolate);
+}
+
+.site-banner {
+    background: var(--dark-chocolate);
+    color: var(--gold);
+    font-family: var(--heading-font);
+    padding: 0.25rem 0;
+}
+
+.dropdown-menu {
+    background: var(--cream);
+    border: 1px solid var(--brass);
+}
+
+.dropdown-item {
+    color: var(--dark-chocolate);
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus {
+    background: var(--oat);
+    color: var(--dark-chocolate);
+}
+
+.skip-link:focus {
+    background: var(--dark-chocolate);
+    color: var(--cream);
+    left: 1rem;
+    padding: 0.5rem 1rem;
+    position: absolute;
+    top: 1rem;
+    z-index: 2000;
+}
+
+/* ---------------------------- Footer */
+
+.site-footer {
+    background: var(--dark-chocolate);
+    color: var(--cream);
+}
+
+.site-footer h2 {
+    color: var(--cream);
+    font-family: var(--heading-font);
+}
+
+.site-footer a {
+    color: var(--gold);
+    text-decoration: underline;
+}
+
+.site-footer a:hover,
+.site-footer a:focus {
+    color: var(--cream);
+}
+
+.social-link {
+    font-size: 1.5rem;
+    margin-left: 0.75rem;
+    text-decoration: none !important;
 }
