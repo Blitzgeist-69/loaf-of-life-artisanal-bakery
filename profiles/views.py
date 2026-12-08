@@ -1,7 +1,11 @@
 # Adapted from Code Institute's Boutique Ado walkthrough
 
+from django.conf import settings
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
+
+import stripe
+
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 
@@ -85,4 +89,31 @@ def change_slot(request, order_number):
     order.collection_slot = slot
     order.save()
     messages.success(request, f'Your collection time is now {slot}.')
+    return redirect('order_history', order_number)
+
+@login_required
+@require_POST
+def cancel_order(request, order_number):
+    """ Cancel an order and refund it in full before the cutoff. """
+    order = get_own_order(request, order_number)
+
+    if not order.can_be_changed():
+        messages.error(
+            request, 'Sorry, this order can no longer be cancelled.')
+        return redirect('order_history', order_number)
+
+    stripe.api_key = settings.STRIPE_SECRET_KEY
+    try:
+        stripe.Refund.create(payment_intent=order.stripe_pid)
+    except stripe.error.StripeError:
+        messages.error(request, (
+            'Sorry, we could not refund your payment just now, so your '
+            'order has not been cancelled. Please try again or contact us.'))
+        return redirect('order_history', order_number)
+
+    order.status = 'cancelled'
+    order.save()
+    messages.success(request, (
+        f'Order {order.order_number} has been cancelled. A refund of '
+        f'£{order.grand_total} will reach your card in 5 to 10 days.'))
     return redirect('order_history', order_number)

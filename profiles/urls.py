@@ -9,4 +9,6 @@ urlpatterns = [
          name='order_history'),
     path('order_history/<order_number>/change_slot/', views.change_slot,
          name='change_slot'),
+    path('order_history/<order_number>/cancel/', views.cancel_order,
+         name='cancel_order'),
 ]
