@@ -1,0 +1,115 @@
+{# Layout adapted from Code Institute's Boutique Ado walkthrough #}
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'profiles/css/profile.css' %}">
+{% endblock %}
+
+{% block page_header %}
+    <div class="container header-container">
+        <div class="row">
+            <div class="col"></div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block content %}
+    <div class="overlay"></div>
+    <div class="container">
+        <div class="row">
+            <div class="col">
+                <hr>
+                <h2 class="logo-font mb-4">Your Order</h2>
+                <hr>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-12 col-lg-6 mb-4">
+                <h3 class="h6 text-muted">Order details</h3>
+                <p class="mb-1"><strong>Order number:</strong> {{ order.order_number }}</p>
+                <p class="mb-1"><strong>Placed:</strong> {{ order.date|date:"j F Y, H:i" }}</p>
+                <p class="mb-1"><strong>Status:</strong> {{ order.get_status_display }}</p>
+                <p class="mb-3"><strong>Collection:</strong>
+                    {% if order.collection_slot %}
+                        {{ order.collection_slot.date|date:"l j F Y" }}, {{ order.collection_slot.start_time|time:"H:i" }} to {{ order.collection_slot.end_time|time:"H:i" }}
+                    {% else %}
+                        Not booked
+                    {% endif %}
+                </p>
+                <h3 class="h6 text-muted">Items</h3>
+                <ul class="list-unstyled">
+                    {% for item in order.lineitems.all %}
+                    <li class="mb-1">{{ item.quantity }} x {{ item.variant }}{% if item.sliced %}, sliced{% endif %}{% if item.iced_message %}, message "{{ item.iced_message }}"{% endif %}: £{{ item.lineitem_total }}</li>
+                    {% endfor %}
+                </ul>
+                <p><strong>Total paid: £{{ order.grand_total }}</strong></p>
+            </div>
+            <div class="col-12 col-lg-6 mb-4">
+                <h3 class="h6 text-muted">Change or cancel</h3>
+                {% if can_change %}
+                    <p>You can change your collection time or cancel for a full refund until <strong>6pm on {{ cutoff|date:"l j F" }}</strong>.</p>
+                    {% if slots %}
+                    <form method="POST" action="{% url 'change_slot' order.order_number %}" class="mb-4">
+                        {% csrf_token %}
+                        <label for="id_collection_slot" class="font-weight-bold">New collection time</label>
+                        <select class="form-control rounded-0" name="collection_slot" id="id_collection_slot" required>
+                            <option value="">Choose a collection time</option>
+                            {% regroup slots by date as slots_by_day %}
+                            {% for day in slots_by_day %}
+                            <optgroup label="{{ day.grouper|date:'l j F' }}">
+                                {% for slot in day.list %}
+                                <option value="{{ slot.id }}" {% if slot.is_full %}disabled{% endif %}>
+                                    {{ slot.start_time|time:'H:i' }} to {{ slot.end_time|time:'H:i' }}{% if slot.is_full %} (Full){% endif %}
+                                </option>
+                                {% endfor %}
+                            </optgroup>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-black rounded-0 text-uppercase mt-2">Change time</button>
+                    </form>
+                    {% endif %}
+                    <button type="button" class="btn btn-outline-danger rounded-0 text-uppercase" data-toggle="modal" data-target="#cancel-modal">
+                        Cancel order
+                    </button>
+                {% elif order.status == 'cancelled' %}
+                    <p>This order was cancelled and refunded.</p>
+                {% elif cutoff %}
+                    <p>Changes closed at 6pm on {{ cutoff|date:"l j F" }}. If you need help, please email hello@loafoflife.example.</p>
+                {% else %}
+                    <p>This order can't be changed online. If you need help, please email hello@loafoflife.example.</p>
+                {% endif %}
+                <a href="{% url 'profile' %}" class="btn btn-black rounded-0 mt-4">
+                    <span class="icon mr-2"><i class="fas fa-angle-left"></i></span>
+                    <span class="text-uppercase">Back to Profile</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {% if can_change %}
+    <div class="modal fade" id="cancel-modal" tabindex="-1" aria-labelledby="cancel-modal-title" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content rounded-0">
+                <div class="modal-header">
+                    <h4 class="modal-title h5" id="cancel-modal-title">Cancel this order?</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-0">Your order will be cancelled and £{{ order.grand_total }} refunded to your card. This can't be undone.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-black rounded-0" data-dismiss="modal">Keep my order</button>
+                    <form method="POST" action="{% url 'cancel_order' order.order_number %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger rounded-0">Cancel and refund</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+{% endblock %}

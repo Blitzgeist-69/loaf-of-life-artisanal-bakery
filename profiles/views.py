@@ -11,7 +11,7 @@ from django.views.decorators.http import require_POST
 
 from .models import UserProfile
 from .forms import UserProfileForm
-from collections_app.slots import find_slot, slot_is_bookable
+from collections_app.slots import find_slot, slot_is_bookable, bookable_slots
 
 from checkout.models import Order
 
@@ -51,18 +51,23 @@ def profile(request):
 
 @login_required
 def order_history(request, order_number):
-    """ Show one of the logged-in user's own past orders. """
+    """ Show one of the user's orders, with change and cancel options. """
     order = get_own_order(request, order_number)
 
-    messages.info(request, (
-        f'This is a past confirmation for order number {order_number}. '
-        'A confirmation email was sent on the order date.'
-    ))
+    can_change = order.can_be_changed()
+    slots = []
+    if can_change:
+        slots = [
+            slot for slot in bookable_slots(order.has_cake())
+            if slot != order.collection_slot
+        ]
 
-    template = 'checkout/checkout_success.html'
+    template = 'profiles/order_detail.html'
     context = {
         'order': order,
-        'from_profile': True,
+        'can_change': can_change,
+        'cutoff': order.change_cutoff(),
+        'slots': slots,
     }
 
     return render(request, template, context)
@@ -90,6 +95,7 @@ def change_slot(request, order_number):
     order.save()
     messages.success(request, f'Your collection time is now {slot}.')
     return redirect('order_history', order_number)
+
 
 @login_required
 @require_POST
