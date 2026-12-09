@@ -2,6 +2,7 @@ from django.contrib.auth.models import User, AnonymousUser
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.test import TestCase
+from django.urls import reverse
 
 from checkout.models import Order, OrderLineItem
 from products.models import Product, ProductVariant
@@ -99,3 +100,39 @@ class HasBoughtTests(ReviewTestCase):
 
     def test_visitor_who_is_not_logged_in_has_not(self):
         self.assertFalse(has_bought(AnonymousUser(), self.product))
+
+
+class AddReviewTests(ReviewTestCase):
+
+    def post_review(self, rating='5', comment='Lovely and light.'):
+        url = reverse('add_review', args=[self.product.id])
+        return self.client.post(url, {'rating': rating, 'comment': comment})
+
+    def test_buyer_can_post_a_review(self):
+        self.login(self.buyer)
+        self.post_review()
+        review = Review.objects.get()
+        self.assertEqual(review.user, self.buyer)
+        self.assertEqual(review.rating, 5)
+
+    def test_customer_who_has_not_bought_it_gets_403(self):
+        self.login(self.other)
+        response = self.post_review()
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(Review.objects.exists())
+
+    def test_visitor_is_sent_to_log_in(self):
+        response = self.post_review()
+        self.assertTrue(response.url.startswith(reverse('account_login')))
+        self.assertFalse(Review.objects.exists())
+
+    def test_second_review_of_the_same_product_is_refused(self):
+        self.login(self.buyer)
+        self.make_review()
+        self.post_review(rating='2')
+        self.assertEqual(Review.objects.count(), 1)
+
+    def test_review_without_a_rating_is_refused(self):
+        self.login(self.buyer)
+        self.post_review(rating='')
+        self.assertFalse(Review.objects.exists())
