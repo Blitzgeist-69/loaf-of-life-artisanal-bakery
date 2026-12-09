@@ -53,8 +53,7 @@
 
                 <a class="nav-bag d-lg-none ml-auto mr-3" href="{% url 'view_bag' %}">
                     <i class="fas fa-shopping-bag" aria-hidden="true"></i>
-                    <span class="sr-only">Bag:</span> ({{ product_count }}) £{{
-                    grand_total|floatformat:2 }}
+                    <span class="sr-only">Bag:</span> ({{ product_count }}) £{{ grand_total|floatformat:2 }}
                 </a>
 
                 <button
@@ -171,13 +170,24 @@
 
         {% if messages %}
         <div class="message-container">
-            {% for message in messages %} {% with message.level as level %} {% if level == 40 %} {%
-            include 'includes/toasts/toast_error.html' %} {% elif level == 30 %} {% include
-            'includes/toasts/toast_warning.html' %} {% elif level == 25 %} {% include
-            'includes/toasts/toast_success.html' %} {% else %} {% include
-            'includes/toasts/toast_info.html' %} {% endif %} {% endwith %} {% endfor %}
+            {% for message in messages %}
+                {% with message.level as level %}
+                    {% if level == 40 %}
+                        {% include 'includes/toasts/toast_error.html' %}
+                    {% elif level == 30 %}
+                        {% include 'includes/toasts/toast_warning.html' %}
+                    {% elif level == 25 %}
+                        {% include 'includes/toasts/toast_success.html' %}
+                    {% else %}
+                        {% include 'includes/toasts/toast_info.html' %}
+                    {% endif %}
+                {% endwith %}
+            {% endfor %}
         </div>
-        {% endif %} {% block page_header %} {% endblock %}
+        {% endif %}
+
+        {% block page_header %}
+        {% endblock %}
 
         <main id="main-content" class="flex-grow-1">{% block content %} {% endblock %}</main>
 
