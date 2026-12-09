@@ -26,3 +26,6 @@ class ProductSearchTests(TestCase):
 
     def test_search_for_gateau_without_accent_finds_black_forest(self):
         self.assertIn('Black Forest Gâteau', self.search('gateau'))
+
+    def test_search_for_loaf_finds_all_six_loaves(self):
+        self.assertEqual(len(self.search('loaf')), 6)

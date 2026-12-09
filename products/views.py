@@ -11,6 +11,17 @@ from .forms import ProductForm
 
 # Create your views here.
 
+# Words customers might search for, and the word the products use
+SEARCH_ALIASES = {
+    'loaf': 'bread',
+    'loaves': 'bread',
+    'breads': 'bread',
+    'cakes': 'cake',
+    'gateau': 'gâteau',
+    'gateaux': 'gâteau',
+}
+
+
 def all_products(request):
     """ A view to show all products, including sorting and search queries """
 
@@ -53,7 +64,13 @@ def all_products(request):
                 messages.error(request, "You didn't enter any search criteria!")
                 return redirect(reverse('products'))
 
-            queries = Q(name__icontains=query) | Q(description__icontains=query)
+            search = query.strip().lower()
+            search = SEARCH_ALIASES.get(search, search)
+            queries = (
+                Q(name__icontains=search)
+                | Q(description__icontains=search)
+                | Q(category__friendly_name__icontains=search)
+            )
             products = products.filter(queries)
 
     current_sorting = f'{sort}_{direction}'
