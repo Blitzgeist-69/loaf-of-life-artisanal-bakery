@@ -181,3 +181,36 @@ class EditAndDeleteReviewTests(ReviewTestCase):
         response = self.client.post(self.delete_url())
         self.assertEqual(response.status_code, 403)
         self.assertTrue(Review.objects.filter(pk=self.review.id).exists())
+
+
+class ProductPageReviewTests(ReviewTestCase):
+
+    def page(self):
+        url = reverse('product_detail', args=[self.product.id])
+        return self.client.get(url)
+
+    def test_average_rating_and_count_are_shown(self):
+        self.make_review(rating=5)
+        self.buy(self.other, 13)
+        self.make_review(user=self.other, rating=4)
+        response = self.page()
+        self.assertEqual(response.context['review_count'], 2)
+        self.assertEqual(response.context['average_rating'], 4.5)
+        self.assertContains(response, '4.5 out of 5')
+
+    def test_buyer_who_has_not_reviewed_sees_the_form(self):
+        self.login(self.buyer)
+        self.assertTrue(self.page().context['can_review'])
+
+    def test_customer_who_has_not_bought_it_cannot_review(self):
+        self.login(self.other)
+        response = self.page()
+        self.assertFalse(response.context['can_review'])
+        self.assertContains(response, 'Buy to leave a review')
+
+    def test_reviewer_sees_their_review_not_the_form(self):
+        self.login(self.buyer)
+        review = self.make_review()
+        response = self.page()
+        self.assertFalse(response.context['can_review'])
+        self.assertEqual(response.context['user_review'], review)
