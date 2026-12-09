@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     'checkout',
     'profiles.apps.ProfilesConfig',
     'collections_app',
+    'reviews',
 
     # Other
     'crispy_forms',

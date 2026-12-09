@@ -1,0 +1,76 @@
+from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
+from django.db import IntegrityError, transaction
+from django.test import TestCase
+
+from checkout.models import Order, OrderLineItem
+from products.models import Product, ProductVariant
+from .models import Review
+
+# Fixture ids used below:
+# product 7 = Victoria Sponge (variant 13 = 6 inch, 14 = 8 inch)
+# variant 4 = Traditional Sourdough Full loaf
+
+
+class ReviewTestCase(TestCase):
+    fixtures = ['categories_1', 'products_1', 'variants_1']
+
+    def setUp(self):
+        self.buyer = User.objects.create_user(
+            'buyer', 'buyer@example.com', 'testpass123')
+        self.other = User.objects.create_user(
+            'other', 'other@example.com', 'testpass123')
+        self.product = Product.objects.get(pk=7)
+        self.buy(self.buyer, 13)
+
+    def buy(self, user, variant_id, status='paid'):
+        order = Order.objects.create(
+            user_profile=user.userprofile,
+            full_name='Test Customer',
+            email=user.email,
+            phone_number='07700900000',
+            status=status,
+        )
+        OrderLineItem.objects.create(
+            order=order,
+            variant=ProductVariant.objects.get(pk=variant_id),
+            quantity=1,
+        )
+        return order
+
+    def login(self, user):
+        self.client.login(username=user.username, password='testpass123')
+
+    def make_review(self, user=None, rating=5, comment='Lovely and light.'):
+        return Review.objects.create(
+            product=self.product,
+            user=user or self.buyer,
+            rating=rating,
+            comment=comment,
+        )
+
+
+class ReviewModelTests(ReviewTestCase):
+
+    def test_str_shows_rating_product_and_customer(self):
+        self.assertEqual(
+            str(self.make_review()), '5/5 for Victoria Sponge by buyer')
+
+    def test_rating_must_be_1_to_5(self):
+        for rating in (0, 6):
+            review = Review(product=self.product, user=self.buyer,
+                            rating=rating, comment='Nice.')
+            with self.assertRaises(ValidationError):
+                review.full_clean()
+
+    def test_comment_is_required(self):
+        review = Review(product=self.product, user=self.buyer,
+                        rating=4, comment='')
+        with self.assertRaises(ValidationError):
+            review.full_clean()
+
+    def test_one_review_per_product_per_customer(self):
+        self.make_review()
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                self.make_review(rating=3)
