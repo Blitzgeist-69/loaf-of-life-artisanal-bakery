@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block page_header %}
+    <div class="container header-container">
+        <div class="row">
+            <div class="col"></div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block content %}
+<div class="container mb-5">
+    <div class="row">
+        <div class="col-12 col-md-8 col-lg-6">
+            <hr>
+            <h2 class="logo-font">Delete your review?</h2>
+            <hr>
+            <div class="review-card mb-3">
+                <p class="font-weight-bold mb-1">{{ review.product.name }}: {{ review.rating }} out of 5</p>
+                <p class="mb-0">{{ review.comment|linebreaksbr }}</p>
+            </div>
+            <p>This can't be undone.</p>
+            <form method="POST" action="{% url 'delete_review' review.id %}">
+                {% csrf_token %}
+                <a href="{% url 'product_detail' review.product.id %}#reviews" class="btn btn-outline-black rounded-0 mr-2">Keep my review</a>
+                <button type="submit" class="btn btn-danger rounded-0">Delete review</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

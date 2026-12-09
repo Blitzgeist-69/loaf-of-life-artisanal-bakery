@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block page_header %}
+    <div class="container header-container">
+        <div class="row">
+            <div class="col"></div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block content %}
+<div class="container mb-5">
+    <div class="row">
+        <div class="col-12 col-md-8 col-lg-6">
+            <hr>
+            <h2 class="logo-font">Edit your review</h2>
+            <p class="text-muted mb-0">{{ review.product.name }}</p>
+            <hr>
+            <form method="POST" action="{% url 'edit_review' review.id %}" class="review-form">
+                {% csrf_token %}
+                {{ form|crispy }}
+                <a href="{% url 'product_detail' review.product.id %}#reviews" class="btn btn-outline-black rounded-0 mr-2">Cancel</a>
+                <button type="submit" class="btn btn-black rounded-0">Save changes</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
