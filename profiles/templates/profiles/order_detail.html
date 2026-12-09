@@ -70,9 +70,6 @@
                         <button type="submit" class="btn btn-black rounded-0 text-uppercase mt-2">Change time</button>
                     </form>
                     {% endif %}
-                    <button type="button" class="btn btn-outline-danger rounded-0 text-uppercase" data-toggle="modal" data-target="#cancel-modal">
-                        Cancel order
-                    </button>
                 {% elif order.status == 'cancelled' %}
                     <p>This order was cancelled and refunded.</p>
                 {% elif cutoff %}
@@ -80,10 +77,16 @@
                 {% else %}
                     <p>This order can't be changed online. If you need help, please email hello@loafoflife.example.</p>
                 {% endif %}
-                <a href="{% url 'profile' %}" class="btn btn-black rounded-0 mt-4">
-                    <span class="icon mr-2"><i class="fas fa-angle-left"></i></span>
-                    <span class="text-uppercase">Back to Profile</span>
-                </a>
+                <div class="d-flex flex-wrap align-items-center mt-4">
+                    {% if can_change %}
+                    <button type="button" class="btn btn-outline-danger rounded-0 text-uppercase mr-3 mb-2" data-toggle="modal" data-target="#cancel-modal">
+                        Cancel order
+                    </button>
+                    {% endif %}
+                    <a href="{% url 'profile' %}" class="btn btn-black rounded-0 text-uppercase mb-2">
+                        <i class="fas fa-angle-left mr-2" aria-hidden="true"></i>Back to Profile
+                    </a>
+                </div>
             </div>
         </div>
     </div>
