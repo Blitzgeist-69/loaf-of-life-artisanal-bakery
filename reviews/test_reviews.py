@@ -1,4 +1,4 @@
-from django.contrib.auth.models import User
+from django.contrib.auth.models import User, AnonymousUser
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.test import TestCase
@@ -6,6 +6,7 @@ from django.test import TestCase
 from checkout.models import Order, OrderLineItem
 from products.models import Product, ProductVariant
 from .models import Review
+from .utils import has_bought
 
 # Fixture ids used below:
 # product 7 = Victoria Sponge (variant 13 = 6 inch, 14 = 8 inch)
@@ -74,3 +75,27 @@ class ReviewModelTests(ReviewTestCase):
         with self.assertRaises(IntegrityError):
             with transaction.atomic():
                 self.make_review(rating=3)
+
+
+class HasBoughtTests(ReviewTestCase):
+
+    def test_customer_with_a_paid_order_has_bought_it(self):
+        self.assertTrue(has_bought(self.buyer, self.product))
+
+    def test_customer_without_an_order_has_not(self):
+        self.assertFalse(has_bought(self.other, self.product))
+
+    def test_cancelled_order_does_not_count(self):
+        self.buy(self.other, 13, status='cancelled')
+        self.assertFalse(has_bought(self.other, self.product))
+
+    def test_buying_a_different_product_does_not_count(self):
+        self.buy(self.other, 4)
+        self.assertFalse(has_bought(self.other, self.product))
+
+    def test_any_size_and_a_collected_order_count(self):
+        self.buy(self.other, 14, status='collected')
+        self.assertTrue(has_bought(self.other, self.product))
+
+    def test_visitor_who_is_not_logged_in_has_not(self):
+        self.assertFalse(has_bought(AnonymousUser(), self.product))
