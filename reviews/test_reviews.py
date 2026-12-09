@@ -136,3 +136,48 @@ class AddReviewTests(ReviewTestCase):
         self.login(self.buyer)
         self.post_review(rating='')
         self.assertFalse(Review.objects.exists())
+
+
+class EditAndDeleteReviewTests(ReviewTestCase):
+
+    def setUp(self):
+        super().setUp()
+        self.review = self.make_review()
+
+    def edit(self, rating='3', comment='Good, a little sweet.'):
+        url = reverse('edit_review', args=[self.review.id])
+        return self.client.post(url, {'rating': rating, 'comment': comment})
+
+    def delete_url(self):
+        return reverse('delete_review', args=[self.review.id])
+
+    def test_author_can_edit_their_review(self):
+        self.login(self.buyer)
+        self.edit()
+        self.review.refresh_from_db()
+        self.assertEqual(self.review.rating, 3)
+        self.assertEqual(self.review.comment, 'Good, a little sweet.')
+
+    def test_another_customer_cannot_edit_it(self):
+        self.login(self.other)
+        response = self.edit()
+        self.assertEqual(response.status_code, 403)
+        self.review.refresh_from_db()
+        self.assertEqual(self.review.rating, 5)
+
+    def test_delete_asks_for_confirmation_first(self):
+        self.login(self.buyer)
+        response = self.client.get(self.delete_url())
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(Review.objects.filter(pk=self.review.id).exists())
+
+    def test_author_can_delete_their_review(self):
+        self.login(self.buyer)
+        self.client.post(self.delete_url())
+        self.assertFalse(Review.objects.filter(pk=self.review.id).exists())
+
+    def test_another_customer_cannot_delete_it(self):
+        self.login(self.other)
+        response = self.client.post(self.delete_url())
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(Review.objects.filter(pk=self.review.id).exists())
