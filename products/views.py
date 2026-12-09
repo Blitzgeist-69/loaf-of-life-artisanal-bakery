@@ -3,11 +3,13 @@
 from django.shortcuts import render, redirect, reverse, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db.models import Q, Min
+from django.db.models import Q, Min, Avg
 from django.db.models.functions import Lower
 
 from .models import Product, Category
 from .forms import ProductForm
+from reviews.forms import ReviewForm
+from reviews.utils import has_bought
 
 # Create your views here.
 
@@ -86,12 +88,26 @@ def all_products(request):
 
 
 def product_detail(request, product_id):
-    """ A view to show individual product details """
+    """ A view to show individual product details and reviews """
 
     product = get_object_or_404(Product, pk=product_id)
+    reviews = product.reviews.select_related('user')
+
+    user_review = None
+    can_review = False
+    if request.user.is_authenticated:
+        user_review = reviews.filter(user=request.user).first()
+        can_review = (user_review is None
+                      and has_bought(request.user, product))
 
     context = {
         'product': product,
+        'reviews': reviews,
+        'review_count': reviews.count(),
+        'average_rating': reviews.aggregate(Avg('rating'))['rating__avg'],
+        'user_review': user_review,
+        'can_review': can_review,
+        'review_form': ReviewForm(),
     }
 
     return render(request, 'products/product_detail.html', context)

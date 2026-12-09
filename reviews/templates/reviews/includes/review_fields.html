@@ -1,0 +1,13 @@
+<fieldset class="mb-3">
+    <legend class="col-form-label font-weight-bold p-0">Rating (1 to 5)</legend>
+    {% for radio in form.rating %}
+    <div class="form-check form-check-inline mr-4">
+        {{ radio.tag }}
+        <label class="form-check-label ml-1" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>
+    </div>
+    {% endfor %}
+    {% for error in form.rating.errors %}
+    <p class="small text-danger mb-0">{{ error }}</p>
+    {% endfor %}
+</fieldset>
+{{ form.comment|as_crispy_field }}

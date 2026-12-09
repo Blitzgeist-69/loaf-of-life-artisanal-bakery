@@ -7,7 +7,7 @@ class ReviewForm(forms.ModelForm):
     rating = forms.TypedChoiceField(
         choices=Review.RATING_CHOICES,
         coerce=int,
-        widget=forms.RadioSelect,
+        widget=forms.RadioSelect(attrs={'class': 'form-check-input'}),
         label='Rating (1 to 5)',
     )
 

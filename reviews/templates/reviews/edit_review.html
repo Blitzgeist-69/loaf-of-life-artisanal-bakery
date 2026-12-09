@@ -18,7 +18,7 @@
             <hr>
             <form method="POST" action="{% url 'edit_review' review.id %}" class="review-form">
                 {% csrf_token %}
-                {{ form|crispy }}
+                {% include 'reviews/includes/review_fields.html' %}
                 <a href="{% url 'product_detail' review.product.id %}#reviews" class="btn btn-outline-black rounded-0 mr-2">Cancel</a>
                 <button type="submit" class="btn btn-black rounded-0">Save changes</button>
             </form>

@@ -522,3 +522,26 @@ textarea:focus-visible {
     outline: 3px solid var(--dark-brass);
     outline-offset: 2px;
 }
+
+/* ---------------------------- Reviews */
+
+.review-card {
+    background: var(--oat);
+    border: 1px solid var(--brass);
+    padding: 1rem 1.25rem;
+}
+
+.review-form .form-check {
+    display: inline-block;
+    margin-right: 1rem;
+}
+
+#reviews {
+    scroll-margin-top: 140px;
+}
+
+/* Radio buttons and tick boxes in the site colours */
+input[type='radio'],
+input[type='checkbox'] {
+    accent-color: var(--dark-chocolate);
+}
