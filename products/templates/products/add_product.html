@@ -27,6 +27,9 @@
                             {{ field | as_crispy_field }}
                         {% else %}
                             {{ field }}
+                            {% if form.errors or formset.errors %}
+                            <p class="small text-danger">If you chose an image, please choose it again. Browsers clear the image box when a form has an error.</p>
+                            {% endif %}
                         {% endif %}
                     {% endfor %}
                     {% include 'products/includes/size_formset.html' %}
