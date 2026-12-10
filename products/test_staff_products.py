@@ -113,3 +113,62 @@ class AddProductTests(StaffTestCase):
         response = self.add([('Full loaf', '5.20', 'BRD-OLIV-FULL')])
         self.assertEqual(response.status_code, 403)
         self.assertIsNone(self.new_product())
+
+
+class EditProductTests(StaffTestCase):
+
+    def edit_data(self, half_price='3.10', delete_half=False,
+                  delete_full=False):
+        product = Product.objects.get(pk=2)
+        half = ProductVariant.objects.get(pk=3)
+        full = ProductVariant.objects.get(pk=4)
+        data = {
+            'category': 1,
+            'sku': product.sku or '',
+            'name': product.name,
+            'description': product.description,
+            'allergens': product.allergens,
+            'sizes-TOTAL_FORMS': '2',
+            'sizes-INITIAL_FORMS': '2',
+            'sizes-MIN_NUM_FORMS': '1',
+            'sizes-MAX_NUM_FORMS': '1000',
+            'sizes-0-id': '3',
+            'sizes-0-size_label': half.size_label,
+            'sizes-0-price': half_price,
+            'sizes-0-sku': half.sku,
+            'sizes-1-id': '4',
+            'sizes-1-size_label': full.size_label,
+            'sizes-1-price': str(full.price),
+            'sizes-1-sku': full.sku,
+        }
+        if delete_half:
+            data['sizes-0-DELETE'] = 'on'
+        if delete_full:
+            data['sizes-1-DELETE'] = 'on'
+        return data
+
+    def edit(self, **changes):
+        url = reverse('edit_product', args=[2])
+        return self.client.post(url, self.edit_data(**changes))
+
+    def test_staff_can_change_a_size_price(self):
+        self.login(self.staff)
+        self.edit(half_price='3.40')
+        self.assertEqual(
+            str(ProductVariant.objects.get(pk=3).price), '3.40')
+
+    def test_staff_can_remove_a_size_that_has_not_been_ordered(self):
+        self.login(self.staff)
+        self.edit(delete_half=True)
+        self.assertFalse(ProductVariant.objects.filter(pk=3).exists())
+
+    def test_a_size_that_has_been_ordered_cannot_be_removed(self):
+        self.order(3)
+        self.login(self.staff)
+        self.edit(delete_half=True)
+        self.assertTrue(ProductVariant.objects.filter(pk=3).exists())
+
+    def test_removing_every_size_is_refused(self):
+        self.login(self.staff)
+        self.edit(delete_half=True, delete_full=True)
+        self.assertEqual(ProductVariant.objects.filter(product=2).count(), 2)
