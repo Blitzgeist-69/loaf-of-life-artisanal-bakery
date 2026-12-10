@@ -2,7 +2,7 @@
 
 from django.shortcuts import render, redirect, reverse, get_object_or_404
 from django.contrib import messages
-from django.db.models import Q, Min, Avg
+from django.db.models import Q, Min, Avg, ProtectedError
 from django.db.models.functions import Lower
 from django.db import transaction
 from loaf_of_life.decorators import staff_required
@@ -149,24 +149,38 @@ def add_product(request):
 
 @staff_required
 def edit_product(request, product_id):
-    """ Edit a product in the store """
-
+    """ Edit a product and its sizes """
     product = get_object_or_404(Product, pk=product_id)
+    VariantFormSet = variant_formset(extra=1)
+
     if request.method == 'POST':
         form = ProductForm(request.POST, request.FILES, instance=product)
-        if form.is_valid():
-            form.save()
-            messages.success(request, 'Successfully updated product!')
+        formset = VariantFormSet(
+            request.POST, instance=product, prefix='sizes')
+        if form.is_valid() and formset.is_valid():
+            try:
+                with transaction.atomic():
+                    form.save()
+                    formset.save()
+            except ProtectedError:
+                messages.error(request, (
+                    'A size that customers have ordered cannot be removed, '
+                    'so nothing was changed. You can change its price '
+                    'instead.'))
+                return redirect(reverse('edit_product', args=[product.id]))
+            messages.success(request, f'Updated {product.name}.')
             return redirect(reverse('product_detail', args=[product.id]))
-        else:
-            messages.error(request, 'Failed to update product. Please ensure the form is valid.')
+        messages.error(request, (
+            'Failed to update product. Please check the form, including '
+            'at least one size.'))
     else:
         form = ProductForm(instance=product)
-        messages.info(request, f'You are editing {product.name}')
+        formset = VariantFormSet(instance=product, prefix='sizes')
 
     template = 'products/edit_product.html'
     context = {
         'form': form,
+        'formset': formset,
         'product': product,
     }
 
