@@ -61,6 +61,7 @@ class StaffAccessTests(StaffTestCase):
         for url in self.staff_urls():
             self.assertEqual(self.client.get(url).status_code, 200, url)
 
+
 class AddProductTests(StaffTestCase):
 
     def product_data(self, sizes):
@@ -172,3 +173,32 @@ class EditProductTests(StaffTestCase):
         self.login(self.staff)
         self.edit(delete_half=True, delete_full=True)
         self.assertEqual(ProductVariant.objects.filter(product=2).count(), 2)
+
+
+class DeleteProductTests(StaffTestCase):
+
+    def delete_url(self, product_id):
+        return reverse('delete_product', args=[product_id])
+
+    def test_delete_asks_for_confirmation_first(self):
+        self.login(self.staff)
+        response = self.client.get(self.delete_url(10))
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(Product.objects.filter(pk=10).exists())
+
+    def test_staff_can_delete_a_product_never_ordered(self):
+        self.login(self.staff)
+        self.client.post(self.delete_url(10))
+        self.assertFalse(Product.objects.filter(pk=10).exists())
+
+    def test_a_product_that_has_been_ordered_cannot_be_deleted(self):
+        self.order(17)
+        self.login(self.staff)
+        self.client.post(self.delete_url(9))
+        self.assertTrue(Product.objects.filter(pk=9).exists())
+
+    def test_customer_cannot_delete_a_product(self):
+        self.login(self.customer)
+        response = self.client.post(self.delete_url(10))
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(Product.objects.filter(pk=10).exists())
