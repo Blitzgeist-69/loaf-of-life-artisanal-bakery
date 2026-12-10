@@ -1,8 +1,8 @@
 # Access check shared by every staff page
 from functools import wraps
 
-from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.contrib.auth.decorators import login_required
 
 
 def staff_required(view):

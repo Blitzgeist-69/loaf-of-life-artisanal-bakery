@@ -101,7 +101,7 @@
                     </form>
 
                     <ul class="navbar-nav">
-                        {% if request.user.is_superuser %}
+                        {% if request.user.is_staff %}
                         <li class="nav-item dropdown">
                             <a
                                 class="nav-link dropdown-toggle"
@@ -117,12 +117,11 @@
                                 class="dropdown-menu dropdown-menu-right rounded-0"
                                 aria-labelledby="staff-menu"
                             >
-                                <a class="dropdown-item" href="{% url 'add_product' %}"
-                                    >Add a product</a
-                                >
-                                <a class="dropdown-item" href="{% url 'admin:index' %}"
-                                    >Django admin</a
-                                >
+                                <a class="dropdown-item" href="{% url 'add_product' %}">Add a product</a>
+                                <a class="dropdown-item" href="{% url 'products' %}">Edit products (open a product)</a>
+                                {% if request.user.is_superuser %}
+                                <a class="dropdown-item" href="{% url 'admin:index' %}">Django admin</a>
+                                {% endif %}
                             </div>
                         </li>
                         {% endif %}

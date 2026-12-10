@@ -40,7 +40,7 @@
                     </a>
                 </p>
                 {% endif %}
-                {% if request.user.is_superuser %}
+                {% if request.user.is_staff %}
                     <small>
                         <a href="{% url 'edit_product' product.id %}">Edit</a> |
                         <a class="text-danger" href="{% url 'delete_product' product.id %}">Delete</a>
