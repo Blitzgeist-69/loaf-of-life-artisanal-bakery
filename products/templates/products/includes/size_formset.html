@@ -1,0 +1,48 @@
+<fieldset class="mb-4">
+    <legend class="h6 font-weight-bold mb-1">Sizes and prices</legend>
+    <p class="small text-muted">Add at least one size. Bread: Half loaf and Full loaf. Cakes: 6 inch and 8 inch. Leave spare rows empty.</p>
+    {{ formset.management_form }}
+    {% for error in formset.non_form_errors %}
+    <p class="small text-danger mb-2">{{ error }}</p>
+    {% endfor %}
+    <div class="table-responsive">
+        <table class="table table-sm table-borderless mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Size</th>
+                    <th scope="col">Price (£)</th>
+                    <th scope="col">SKU</th>
+                    <th scope="col">Remove</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for size_form in formset %}
+                <tr>
+                    <td>
+                        {{ size_form.id }}
+                        <label class="sr-only" for="{{ size_form.size_label.id_for_label }}">Size {{ forloop.counter }}</label>
+                        {{ size_form.size_label }}
+                        {% for error in size_form.size_label.errors %}<p class="small text-danger mb-0">{{ error }}</p>{% endfor %}
+                    </td>
+                    <td>
+                        <label class="sr-only" for="{{ size_form.price.id_for_label }}">Price {{ forloop.counter }}</label>
+                        {{ size_form.price }}
+                        {% for error in size_form.price.errors %}<p class="small text-danger mb-0">{{ error }}</p>{% endfor %}
+                    </td>
+                    <td>
+                        <label class="sr-only" for="{{ size_form.sku.id_for_label }}">SKU {{ forloop.counter }}</label>
+                        {{ size_form.sku }}
+                        {% for error in size_form.sku.errors %}<p class="small text-danger mb-0">{{ error }}</p>{% endfor %}
+                    </td>
+                    <td class="align-middle">
+                        {% if size_form.instance.pk %}
+                        <label class="sr-only" for="{{ size_form.DELETE.id_for_label }}">Remove size {{ forloop.counter }}</label>
+                        {{ size_form.DELETE }}
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</fieldset>

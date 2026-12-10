@@ -2,15 +2,17 @@
 
 from django.shortcuts import render, redirect, reverse, get_object_or_404
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
 from django.db.models import Q, Min, Avg
 from django.db.models.functions import Lower
+from django.db import transaction
+from loaf_of_life.decorators import staff_required
+from django.contrib.auth.decorators import login_required
 
 from .models import Product, Category
-from .forms import ProductForm
+from .forms import ProductForm, variant_formset
 from reviews.forms import ReviewForm
 from reviews.utils import has_bought
-from loaf_of_life.decorators import staff_required
+
 
 # Create your views here.
 
@@ -116,22 +118,30 @@ def product_detail(request, product_id):
 
 @staff_required
 def add_product(request):
-    """ Add a product to the store """
+    """ Add a product and its sizes """
+    VariantFormSet = variant_formset(extra=2)
 
     if request.method == 'POST':
         form = ProductForm(request.POST, request.FILES)
-        if form.is_valid():
-            product = form.save()
-            messages.success(request, 'Successfully added product!')
+        formset = VariantFormSet(request.POST, prefix='sizes')
+        if form.is_valid() and formset.is_valid():
+            with transaction.atomic():
+                product = form.save()
+                formset.instance = product
+                formset.save()
+            messages.success(request, f'Added {product.name}.')
             return redirect(reverse('product_detail', args=[product.id]))
-        else:
-            messages.error(request, 'Failed to add product. Please ensure the form is valid.')
+        messages.error(request, (
+            'Failed to add product. Please check the form, including '
+            'at least one size.'))
     else:
         form = ProductForm()
+        formset = VariantFormSet(prefix='sizes')
 
     template = 'products/add_product.html'
     context = {
         'form': form,
+        'formset': formset,
     }
 
     return render(request, template, context)
