@@ -545,3 +545,37 @@ input[type='radio'],
 input[type='checkbox'] {
     accent-color: var(--dark-chocolate);
 }
+
+/* Replace Bootstrap's blue with the site colours */
+   
+/* No blue glow on buttons clicked with a mouse */
+
+.btn:focus,
+.btn.focus,
+.btn:active:focus,
+.btn.active:focus,
+.btn:not(:disabled):not(.disabled):active:focus,
+.btn:not(:disabled):not(.disabled).active:focus {
+    box-shadow: none;
+}
+
+/* Menu items while being clicked */
+.dropdown-item:active,
+.dropdown-item.active {
+    background: var(--dark-chocolate);
+    color: var(--cream);
+}
+
+/* Bootstrap's custom tick boxes */
+.custom-control-input:checked ~ .custom-control-label::before {
+    background-color: var(--dark-chocolate);
+    border-color: var(--dark-chocolate);
+}
+
+.custom-control-input:focus ~ .custom-control-label::before {
+    box-shadow: 0 0 0 0.2rem rgba(122, 92, 36, 0.25);
+}
+
+.custom-control-input:focus:not(:checked) ~ .custom-control-label::before {
+    border-color: var(--dark-brass);
+}
