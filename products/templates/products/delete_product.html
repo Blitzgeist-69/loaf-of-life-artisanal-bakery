@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block page_header %}
+    <div class="container header-container">
+        <div class="row">
+            <div class="col"></div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block content %}
+<div class="container mb-5">
+    <div class="row">
+        <div class="col-12 col-md-8 col-lg-6">
+            <hr>
+            <h2 class="logo-font">Delete {{ product.name }}?</h2>
+            <hr>
+            <p>This removes the product and all its sizes from the shop. It can't be undone.</p>
+            <p class="small text-muted">A product that customers have ordered can't be deleted, because order history must stay complete. Edit it instead.</p>
+            <form method="POST" action="{% url 'delete_product' product.id %}">
+                {% csrf_token %}
+                <a href="{% url 'product_detail' product.id %}" class="btn btn-outline-black rounded-0 mr-2">Keep product</a>
+                <button type="submit" class="btn btn-danger rounded-0">Delete product</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

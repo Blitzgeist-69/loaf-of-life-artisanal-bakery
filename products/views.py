@@ -6,7 +6,6 @@ from django.db.models import Q, Min, Avg, ProtectedError
 from django.db.models.functions import Lower
 from django.db import transaction
 from loaf_of_life.decorators import staff_required
-from django.contrib.auth.decorators import login_required
 
 from .models import Product, Category
 from .forms import ProductForm, variant_formset
@@ -187,14 +186,26 @@ def edit_product(request, product_id):
     return render(request, template, context)
 
 
-@login_required
+@staff_required
 def delete_product(request, product_id):
-    """ Delete a product from the store """
-    if not request.user.is_superuser:
-        messages.error(request, 'Sorry, only store owners can do that.')
-        return redirect(reverse('home'))
-
+    """ Ask to confirm, then delete a product that has never been ordered """
     product = get_object_or_404(Product, pk=product_id)
-    product.delete()
-    messages.success(request, 'Product deleted!')
-    return redirect(reverse('products'))
+
+    if request.method == 'POST':
+        try:
+            product.delete()
+        except ProtectedError:
+            messages.error(request, (
+                f'{product.name} has been ordered, so it cannot be '
+                'deleted. Order history must stay complete.'))
+            return redirect(reverse('product_detail', args=[product.id]))
+        messages.success(request, f'Deleted {product.name}.')
+        return redirect(reverse('products'))
+
+    template = 'products/delete_product.html'
+    context = {
+        'product': product,
+    }
+
+    return render(request, template, context)
+
