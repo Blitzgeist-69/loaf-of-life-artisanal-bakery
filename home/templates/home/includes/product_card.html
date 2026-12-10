@@ -3,7 +3,7 @@
         {% if product.image %}
             <img src="{{ product.image.url }}" alt="{{ product.name }}" class="img-fluid mb-3" loading="lazy">
         {% else %}
-            <img src="{{ MEDIA_URL }}noimage.png" alt="{{ product.name }}" class="img-fluid mb-3" loading="lazy">
+            <img src="{{ MEDIA_URL }}noimage.webp" alt="{{ product.name }}" class="img-fluid mb-3" loading="lazy">
         {% endif %}
         <div class="d-flex justify-content-between">
             <h3 class="h6 font-weight-bold mb-0 text-left">{{ product.name }}</h3>
