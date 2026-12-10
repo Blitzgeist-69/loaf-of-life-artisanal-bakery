@@ -11,7 +11,7 @@
                 <tr>
                     <th scope="col">Size</th>
                     <th scope="col">Price (£)</th>
-                    <th scope="col">SKU</th>
+                    <th scope="col">Size SKU</th>
                     <th scope="col">Remove</th>
                 </tr>
             </thead>
@@ -30,7 +30,7 @@
                         {% for error in size_form.price.errors %}<p class="small text-danger mb-0">{{ error }}</p>{% endfor %}
                     </td>
                     <td>
-                        <label class="sr-only" for="{{ size_form.sku.id_for_label }}">SKU {{ forloop.counter }}</label>
+                        <label class="sr-only" for="{{ size_form.sku.id_for_label }}">SizeSKU {{ forloop.counter }}</label>
                         {{ size_form.sku }}
                         {% for error in size_form.sku.errors %}<p class="small text-danger mb-0">{{ error }}</p>{% endfor %}
                     </td>

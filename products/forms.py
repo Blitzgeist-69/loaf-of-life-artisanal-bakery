@@ -12,6 +12,13 @@ class ProductForm(forms.ModelForm):
         model = Product
         fields = ('category', 'sku', 'name', 'description', 'allergens',
                   'image')
+        labels = {
+            'sku': 'Product code (optional)',
+        }
+        help_texts = {
+            'sku': ('A short code for the whole product, e.g. BRD-OLIV. '
+                    'Each size has its own SKU in the table below.'),
+        }
 
     image = forms.ImageField(
         label='Image', required=False, widget=CustomClearableFileInput)
@@ -55,7 +62,8 @@ def variant_formset(extra):
                 attrs={'class': 'form-control rounded-0', 'step': '0.01',
                        'min': '0.01'}),
             'sku': forms.TextInput(
-                attrs={'class': 'form-control rounded-0'}),
+                attrs={'class': 'form-control rounded-0',
+                       'placeholder': 'e.g. BRD-OLIV-HALF'}),
         },
         extra=extra,
         min_num=1,
