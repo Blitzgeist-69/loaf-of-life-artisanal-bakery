@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block page_header %}
+    <div class="container header-container">
+        <div class="row">
+            <div class="col"></div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block content %}
+<div class="container mb-5">
+    <div class="row">
+        <div class="col-12 col-md-8 col-lg-6">
+            <hr>
+            <h2 class="logo-font">Delete this slot?</h2>
+            <hr>
+            <p class="font-weight-bold">{{ slot }}</p>
+            <p>This can't be undone. A slot with orders can't be deleted.</p>
+            <p class="small text-muted">Standard slots in the next 14 days are created again automatically. To close one, such as on a bank holiday, untick Active instead.</p>
+            <form method="POST" action="{% url 'delete_slot' slot.id %}">
+                {% csrf_token %}
+                <a href="{% url 'slot_list' %}" class="btn btn-outline-black rounded-0 mr-2">Keep slot</a>
+                <button type="submit" class="btn btn-danger rounded-0">Delete slot</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

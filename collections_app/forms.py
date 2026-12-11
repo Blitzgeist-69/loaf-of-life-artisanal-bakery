@@ -23,7 +23,6 @@ class CollectionSlotForm(forms.ModelForm):
             'is_active': 'Active (customers can book it)',
         }
 
-
     def clean(self):
         """
         Checks that need more than one field: no two slots starting

@@ -45,6 +45,9 @@
                             <td>{% if slot.is_active %}Yes{% else %}No{% endif %}</td>
                             <td class="text-nowrap">
                                 <a href="{% url 'edit_slot' slot.id %}#slot-form">Edit<span class="sr-only"> {{ slot }}</span></a>
+                                {% if not slot.booked %}
+                                <a href="{% url 'delete_slot' slot.id %}" class="text-danger ml-2">Delete<span class="sr-only"> {{ slot }}</span></a>
+                                {% endif %}                                
                             </td>
                         </tr>
                         {% empty %}

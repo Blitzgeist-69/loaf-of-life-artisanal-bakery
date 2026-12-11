@@ -1,4 +1,4 @@
-from django.db.models import Count, Q
+from django.db.models import Count, Q, ProtectedError
 from django.shortcuts import render, get_object_or_404, redirect
 from django.utils import timezone
 from django.contrib import messages
@@ -56,3 +56,26 @@ def edit_slot(request, slot_id):
     else:
         form = CollectionSlotForm(instance=slot)
     return render_slot_page(request, form, editing=slot)
+
+
+@staff_required
+def delete_slot(request, slot_id):
+    """ Ask to confirm, then delete a slot that has no orders """
+    slot = get_object_or_404(CollectionSlot, pk=slot_id)
+
+    if request.method == 'POST':
+        try:
+            slot.delete()
+        except ProtectedError:
+            messages.error(request, (
+                f'{slot} has orders, so it cannot be deleted. Untick '
+                'Active instead to stop new bookings.'))
+            return redirect('slot_list')
+        messages.success(request, f'Deleted {slot}.')
+        return redirect('slot_list')
+
+    template = 'collections_app/delete_slot.html'
+    context = {
+        'slot': slot,
+    }
+    return render(request, template, context)
