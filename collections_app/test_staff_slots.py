@@ -126,3 +126,35 @@ class AddAndEditSlotTests(StaffSlotTestCase):
         self.edit(active=False)
         self.slot.refresh_from_db()
         self.assertFalse(self.slot.is_active)
+
+
+class DeleteSlotTests(StaffSlotTestCase):
+
+    def delete_url(self):
+        return reverse('delete_slot', args=[self.slot.id])
+
+    def still_there(self):
+        return CollectionSlot.objects.filter(pk=self.slot.id).exists()
+
+    def test_delete_asks_for_confirmation_first(self):
+        self.login(self.staff)
+        response = self.client.get(self.delete_url())
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(self.still_there())
+
+    def test_staff_can_delete_a_slot_with_no_orders(self):
+        self.login(self.staff)
+        self.client.post(self.delete_url())
+        self.assertFalse(self.still_there())
+
+    def test_a_slot_with_orders_cannot_be_deleted(self):
+        self.book(self.slot)
+        self.login(self.staff)
+        self.client.post(self.delete_url())
+        self.assertTrue(self.still_there())
+
+    def test_customer_cannot_delete_a_slot(self):
+        self.login(self.customer)
+        response = self.client.post(self.delete_url())
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(self.still_there())
