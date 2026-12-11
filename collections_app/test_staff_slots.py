@@ -59,3 +59,70 @@ class StaffSlotAccessTests(StaffSlotTestCase):
         self.login(self.staff)
         for url in self.staff_urls():
             self.assertEqual(self.client.get(url).status_code, 200, url)
+
+
+class AddAndEditSlotTests(StaffSlotTestCase):
+
+    def post(self, url, day='2027-06-07', start='17:00', end='18:00',
+             capacity='4', active=True):
+        data = {
+            'date': day,
+            'start_time': start,
+            'end_time': end,
+            'capacity': capacity,
+        }
+        if active:
+            data['is_active'] = 'on'
+        return self.client.post(url, data)
+
+    def add(self, **changes):
+        return self.post(reverse('slot_list'), **changes)
+
+    def edit(self, **changes):
+        url = reverse('edit_slot', args=[self.slot.id])
+        return self.post(url, start='08:00', end='10:00', **changes)
+
+    def test_staff_can_add_a_slot(self):
+        self.login(self.staff)
+        self.add()
+        self.assertTrue(CollectionSlot.objects.filter(
+            date=MONDAY, start_time=time(17, 0)).exists())
+
+    def test_sunday_slot_is_refused(self):
+        self.login(self.staff)
+        self.add(day='2027-06-06')
+        self.assertFalse(CollectionSlot.objects.filter(date=SUNDAY).exists())
+
+    def test_end_before_start_is_refused(self):
+        self.login(self.staff)
+        self.add(start='17:00', end='16:00')
+        self.assertFalse(CollectionSlot.objects.filter(
+            date=MONDAY, start_time=time(17, 0)).exists())
+
+    def test_two_slots_cannot_start_at_the_same_time(self):
+        self.login(self.staff)
+        self.add(start='08:00', end='09:00')
+        slots = CollectionSlot.objects.filter(
+            date=MONDAY, start_time=time(8, 0))
+        self.assertEqual(slots.count(), 1)
+        self.assertEqual(slots.first().end_time, time(10, 0))
+
+    def test_staff_can_change_the_capacity(self):
+        self.login(self.staff)
+        self.edit(capacity='6')
+        self.slot.refresh_from_db()
+        self.assertEqual(self.slot.capacity, 6)
+
+    def test_capacity_below_current_bookings_is_refused(self):
+        self.book(self.slot)
+        self.book(self.slot)
+        self.login(self.staff)
+        self.edit(capacity='1')
+        self.slot.refresh_from_db()
+        self.assertEqual(self.slot.capacity, 4)
+
+    def test_staff_can_deactivate_a_slot(self):
+        self.login(self.staff)
+        self.edit(active=False)
+        self.slot.refresh_from_db()
+        self.assertFalse(self.slot.is_active)
