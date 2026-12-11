@@ -1,6 +1,7 @@
 from django.db.models import Count, Q
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import render, get_object_or_404, redirect
 from django.utils import timezone
+from django.contrib import messages
 
 from loaf_of_life.decorators import staff_required
 from .forms import CollectionSlotForm
@@ -28,14 +29,30 @@ def render_slot_page(request, form, editing=None):
 
 @staff_required
 def slot_list(request):
-    """ Show upcoming slots and the form to add one """
-    form = CollectionSlotForm()
+    """ Show upcoming slots and add a new one """
+    if request.method == 'POST':
+        form = CollectionSlotForm(request.POST)
+        if form.is_valid():
+            slot = form.save()
+            messages.success(request, f'Added {slot}.')
+            return redirect('slot_list')
+        messages.error(request, 'Slot not saved. Please check the form.')
+    else:
+        form = CollectionSlotForm()
     return render_slot_page(request, form)
 
 
 @staff_required
 def edit_slot(request, slot_id):
-    """ Show upcoming slots with one slot's details in the form """
+    """ Change a slot's times, capacity or whether it can be booked """
     slot = get_object_or_404(CollectionSlot, pk=slot_id)
-    form = CollectionSlotForm(instance=slot)
+    if request.method == 'POST':
+        form = CollectionSlotForm(request.POST, instance=slot)
+        if form.is_valid():
+            slot = form.save()
+            messages.success(request, f'Updated {slot}.')
+            return redirect('slot_list')
+        messages.error(request, 'Slot not saved. Please check the form.')
+    else:
+        form = CollectionSlotForm(instance=slot)
     return render_slot_page(request, form, editing=slot)
