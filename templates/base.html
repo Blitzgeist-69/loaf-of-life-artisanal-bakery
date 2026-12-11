@@ -119,6 +119,7 @@
                             >
                                 <a class="dropdown-item" href="{% url 'add_product' %}">Add a product</a>
                                 <a class="dropdown-item" href="{% url 'products' %}">Edit products (open a product)</a>
+                                <a class="dropdown-item" href="{% url 'slot_list' %}">Collection slots</a>
                                 {% if request.user.is_superuser %}
                                 <a class="dropdown-item" href="{% url 'admin:index' %}">Django admin</a>
                                 {% endif %}
