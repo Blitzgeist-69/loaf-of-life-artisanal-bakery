@@ -14,8 +14,7 @@
         <div class="col-12">
             <hr>
             <div class="d-flex flex-wrap justify-content-between align-items-center">
-                <h2 class="logo-font mb-0">Collection slots</h2>
-                <a href="{% url 'slot_list' %}#slot-form" class="btn btn-black rounded-0 my-2">Add slot</a>               
+                <h2 class="logo-font mb-0">Collection slots</h2>                               
             </div>
             <hr>
         </div>
@@ -61,7 +60,7 @@
                 </table>
             </div>
         </div>
-        <div class="col-12 col-lg-4">
+        <div class="col-12 col-lg-4 order-first order-lg-last mb-4">
             <div class="review-card" id="slot-form">
                 <h3 class="h5">{% if editing %}Edit slot: {{ editing }}{% else %}Add a slot{% endif %}</h3>
                 <form method="POST" action="{% if editing %}{% url 'edit_slot' editing.id %}{% else %}{% url 'slot_list' %}{% endif %}">
