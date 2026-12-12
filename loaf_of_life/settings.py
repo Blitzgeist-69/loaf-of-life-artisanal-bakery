@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     'profiles.apps.ProfilesConfig',
     'collections_app',
     'reviews',
+    'discounts.apps.DiscountsConfig',
 
     # Other
     'crispy_forms',
