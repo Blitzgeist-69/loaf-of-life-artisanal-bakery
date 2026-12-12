@@ -15,7 +15,7 @@
             <hr>
             <div class="d-flex flex-wrap justify-content-between align-items-center">
                 <h2 class="logo-font mb-0">Collection slots</h2>
-                <a href="{% url 'slot_list' %}#slot-form" class="btn btn-black rounded-0 my-2">Add slot</a>
+                <a href="{% url 'slot_list' %}#slot-form" class="btn btn-black rounded-0 my-2">Add slot</a>               
             </div>
             <hr>
         </div>
@@ -45,9 +45,11 @@
                             <td>{% if slot.is_active %}Yes{% else %}No{% endif %}</td>
                             <td class="text-nowrap">
                                 <a href="{% url 'edit_slot' slot.id %}#slot-form">Edit<span class="sr-only"> {{ slot }}</span></a>
-                                {% if not slot.booked %}
+                                {% if slot.is_standard %}
+                                <span class="small text-muted ml-2">Edit to deactivate</span>
+                                {% elif not slot.booked %}
                                 <a href="{% url 'delete_slot' slot.id %}" class="text-danger ml-2">Delete<span class="sr-only"> {{ slot }}</span></a>
-                                {% endif %}                                
+                                {% endif %}                               
                             </td>
                         </tr>
                         {% empty %}

@@ -6,17 +6,22 @@ from django.contrib import messages
 from loaf_of_life.decorators import staff_required
 from .forms import CollectionSlotForm
 from .models import CollectionSlot
-from .slots import create_missing_slots
+from .slots import create_missing_slots, SLOT_TIMES
 
 
 def render_slot_page(request, form, editing=None):
     """ Slot list with the add or edit form beside it. """
     create_missing_slots()
-    slots = CollectionSlot.objects.filter(
+    slots = list(CollectionSlot.objects.filter(
         date__gte=timezone.localdate()
     ).annotate(
         booked=Count('orders', filter=~Q(orders__status='cancelled'))
-    ).order_by('date', 'start_time')
+    ).order_by('date', 'start_time'))
+
+    # Standard slots are recreated by the generator if deleted,
+    # so the page offers Deactivate for them instead of Delete
+    for slot in slots:
+        slot.is_standard = (slot.start_time, slot.end_time) in SLOT_TIMES
 
     template = 'collections_app/slots.html'
     context = {

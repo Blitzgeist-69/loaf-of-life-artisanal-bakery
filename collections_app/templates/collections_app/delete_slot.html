@@ -17,7 +17,7 @@
             <hr>
             <p class="font-weight-bold">{{ slot }}</p>
             <p>This can't be undone. A slot with orders can't be deleted.</p>
-            <p class="small text-muted">Standard slots in the next 14 days are created again automatically. To close one, such as on a bank holiday, untick Active instead.</p>
+            <p class="small text-muted">Only extra slots outside the standard times can be deleted. To close a standard slot, such as on a bank holiday, edit it and untick Active.</p>
             <form method="POST" action="{% url 'delete_slot' slot.id %}">
                 {% csrf_token %}
                 <a href="{% url 'slot_list' %}" class="btn btn-outline-black rounded-0 mr-2">Keep slot</a>
