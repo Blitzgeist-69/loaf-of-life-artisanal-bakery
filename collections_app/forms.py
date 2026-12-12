@@ -25,21 +25,10 @@ class CollectionSlotForm(forms.ModelForm):
 
     def clean(self):
         """
-        Checks that need more than one field: no two slots starting
-        at the same time, and capacity never below current bookings.
+        Capacity can never go below the slot's current bookings.
         """
         cleaned_data = super().clean()
-        date = cleaned_data.get('date')
-        start = cleaned_data.get('start_time')
         capacity = cleaned_data.get('capacity')
-
-        if date and start:
-            clash = CollectionSlot.objects.filter(
-                date=date, start_time=start).exclude(pk=self.instance.pk)
-            if clash.exists():
-                raise forms.ValidationError(
-                    'There is already a slot starting at that time '
-                    'on that date.')
 
         if self.instance.pk and capacity is not None:
             booked = self.instance.orders.exclude(
@@ -50,3 +39,4 @@ class CollectionSlotForm(forms.ModelForm):
                     f'capacity cannot be lower than {booked}.')
 
         return cleaned_data
+

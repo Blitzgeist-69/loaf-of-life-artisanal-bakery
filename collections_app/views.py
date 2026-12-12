@@ -16,7 +16,7 @@ def render_slot_page(request, form, editing=None):
         date__gte=timezone.localdate()
     ).annotate(
         booked=Count('orders', filter=~Q(orders__status='cancelled'))
-    )
+    ).order_by('date', 'start_time')
 
     template = 'collections_app/slots.html'
     context = {
