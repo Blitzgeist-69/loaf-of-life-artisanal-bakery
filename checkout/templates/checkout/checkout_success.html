@@ -102,6 +102,16 @@
                     </div>
 
                     <h3 class="h6 text-muted mt-3">Payment</h3>
+                    {% if order.discount_amount %}
+                    <div class="row">
+                        <div class="col-12 col-md-4">
+                            <p class="mb-0 text-black font-weight-bold">Welcome discount</p>
+                        </div>
+                        <div class="col-12 col-md-8 text-md-right">
+                            <p class="mb-0">-£{{ order.discount_amount }}</p>
+                        </div>
+                    </div>
+                    {% endif %}                    
                     <div class="row">
                         <div class="col-12 col-md-4">
                             <p class="mb-0 text-black font-weight-bold">Total paid</p>

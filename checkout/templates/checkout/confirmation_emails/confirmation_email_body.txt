@@ -7,6 +7,7 @@ Order date: {{ order.date|date:"j F Y, H:i" }}
 
 {% for item in order.lineitems.all %}{{ item.quantity }} x {{ item.variant }}{% if item.sliced %}, sliced{% endif %}{% if item.iced_message %}, iced message "{{ item.iced_message }}"{% endif %}: £{{ item.lineitem_total }}
 {% endfor %}
+{% if order.discount_amount %}Welcome discount: -£{{ order.discount_amount }}{% endif %}
 Total paid: £{{ order.grand_total }}
 
 {% if order.collection_slot %}Collect from the bakery on {{ order.collection_slot.date|date:"l j F Y" }} between {{ order.collection_slot.start_time|time:"H:i" }} and {{ order.collection_slot.end_time|time:"H:i" }}.{% endif %}

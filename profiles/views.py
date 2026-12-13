@@ -12,7 +12,7 @@ from django.views.decorators.http import require_POST
 from .models import UserProfile
 from .forms import UserProfileForm
 from collections_app.slots import find_slot, slot_is_bookable, bookable_slots
-
+from discounts.models import DiscountCode
 from checkout.models import Order
 
 
@@ -43,7 +43,9 @@ def profile(request):
     context = {
         'form': form,
         'orders': orders,
-        'on_profile_page': True
+        'on_profile_page': True,
+        'welcome_code': DiscountCode.objects.filter(
+            user_profile=profile).first(),
     }
 
     return render(request, template, context)
