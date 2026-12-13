@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="container my-5 py-5 text-center">
+        <h1 class="logo-font">Page not found</h1>
+        <p class="lead">Sorry, we can't find that page. The link may be out of date, or the page may have moved.</p>
+        <a href="{% url 'home' %}" class="btn btn-choc rounded-0 mr-2 mb-2">Back to home</a>
+        <a href="{% url 'products' %}" class="btn btn-outline-choc rounded-0 mb-2">See all products</a>
+    </div>
+{% endblock %}
