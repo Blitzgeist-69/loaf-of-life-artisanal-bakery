@@ -1,3 +1,4 @@
+from unittest.mock import patch
 from decimal import Decimal
 from allauth.account.models import EmailAddress
 from allauth.account.signals import email_confirmed
@@ -6,6 +7,7 @@ from django.contrib.auth.models import User
 from django.db import IntegrityError, transaction
 from django.test import TestCase
 from django.urls import reverse
+from checkout.models import Order
 
 from .models import DiscountCode
 
@@ -144,3 +146,50 @@ class BagDiscountTests(DiscountTestCase):
         self.apply('WELCOME-ABC123')
         self.client.post(reverse('remove_discount'))
         self.assertEqual(self.bag_context()['grand_total'], Decimal('36.00'))
+
+
+class CheckoutDiscountTests(DiscountTestCase):
+
+    def setUp(self):
+        super().setUp()
+        self.discount_code = self.give_code(self.customer)
+        self.login(self.customer)
+        session = self.client.session
+        session['bag'] = {'4|0|': 2, '13|0|Happy Birthday': 1}
+        session['discount_code'] = 'WELCOME-ABC123'
+        session.save()
+
+    def pay(self):
+        return self.client.post(reverse('checkout'), {
+            'full_name': 'Test Customer',
+            'email': 'customer@example.com',
+            'phone_number': '07700900000',
+            'client_secret': 'pi_test123_secret_abc',
+        })
+
+    def test_order_gets_the_discount(self):
+        self.pay()
+        order = Order.objects.get()
+        self.assertEqual(order.order_total, Decimal('36.00'))
+        self.assertEqual(order.discount_amount, Decimal('3.60'))
+        self.assertEqual(order.grand_total, Decimal('32.40'))
+
+    def test_the_order_uses_up_the_code(self):
+        self.pay()
+        self.discount_code.refresh_from_db()
+        self.assertTrue(self.discount_code.used)
+        self.assertIsNotNone(self.discount_code.used_at)
+        self.assertEqual(self.discount_code.order, Order.objects.get())
+
+    @patch('checkout.views.stripe.PaymentIntent.create')
+    def test_stripe_is_asked_for_the_discounted_total(self, mock_create):
+        mock_create.return_value.client_secret = 'pi_new_secret_xyz'
+        self.client.get(reverse('checkout'))
+        mock_create.assert_called_once_with(amount=3240, currency='gbp')
+
+    @patch('checkout.views.stripe.PaymentIntent.create')
+    def test_opening_checkout_does_not_use_up_the_code(self, mock_create):
+        mock_create.return_value.client_secret = 'pi_new_secret_xyz'
+        self.client.get(reverse('checkout'))
+        self.discount_code.refresh_from_db()
+        self.assertFalse(self.discount_code.used)
