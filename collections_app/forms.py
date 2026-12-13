@@ -39,4 +39,3 @@ class CollectionSlotForm(forms.ModelForm):
                     f'capacity cannot be lower than {booked}.')
 
         return cleaned_data
-

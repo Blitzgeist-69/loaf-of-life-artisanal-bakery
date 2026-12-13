@@ -6,6 +6,7 @@ from django.conf import settings
 from django.http import HttpResponse
 from django.views.decorators.http import require_POST
 
+from discounts.utils import get_valid_code
 from products.models import Product, ProductVariant
 from .utils import make_line_key, clean_message, is_cake, limit_error
 
@@ -99,3 +100,31 @@ def remove_from_bag(request):
         request.session['bag'] = bag
         messages.success(request, 'Removed the item from your bag')
     return HttpResponse(status=200)
+
+
+@require_POST
+def apply_discount(request):
+    """ Check a welcome code and remember it for this bag """
+    if not request.user.is_authenticated:
+        messages.error(request, 'Please log in to use your welcome code.')
+        return redirect(reverse('view_bag'))
+
+    discount_code = get_valid_code(
+        request.user, request.POST.get('discount_code', ''))
+    if discount_code is None:
+        messages.error(request, (
+            "That code isn't valid for your account or has already "
+            'been used.'))
+    else:
+        request.session['discount_code'] = discount_code.code
+        messages.success(request, (
+            f'{discount_code.percent}% welcome discount applied.'))
+    return redirect(reverse('view_bag'))
+
+
+@require_POST
+def remove_discount(request):
+    """ Take the welcome code off the bag """
+    request.session.pop('discount_code', None)
+    messages.success(request, 'Welcome code removed.')
+    return redirect(reverse('view_bag'))

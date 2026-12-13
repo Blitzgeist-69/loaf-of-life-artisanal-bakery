@@ -1,4 +1,27 @@
 {# Adapted from Code Institute's Boutique Ado walkthrough #}
 
-<h4 class="mt-4"><strong>Total: £{{ grand_total|floatformat:2 }}</strong></h4>
+{% if discount %}
+<p class="mt-4 mb-1">Subtotal: £{{ total|floatformat:2 }}</p>
+<p class="mb-1">Welcome discount ({{ discount_code.percent }}%): -£{{ discount|floatformat:2 }}</p>
+{% endif %}
+<h4 class="{% if not discount %}mt-4{% endif %}"><strong>Total: £{{ grand_total|floatformat:2 }}</strong></h4>
+
+{% if user.is_authenticated %}
+    {% if discount_code %}
+    <form method="POST" action="{% url 'remove_discount' %}" class="mb-2">
+        {% csrf_token %}
+        <span class="small">Code {{ discount_code.code }} applied.</span>
+        <button type="submit" class="btn btn-link btn-sm text-danger p-0 ml-2">Remove code</button>
+    </form>
+    {% else %}
+    <form method="POST" action="{% url 'apply_discount' %}" class="form-inline justify-content-md-end mb-2">
+        {% csrf_token %}
+        <label for="discount-code-{{ prefix }}" class="small mr-2">Welcome code</label>
+        <input type="text" name="discount_code" id="discount-code-{{ prefix }}" class="form-control form-control-sm rounded-0 mr-2" autocomplete="off">
+        <button type="submit" class="btn btn-outline-black btn-sm rounded-0">Apply</button>
+    </form>
+    {% endif %}
+{% else %}
+<p class="small mb-2"><a href="{% url 'account_login' %}">Log in</a> to use your welcome code.</p>
+{% endif %}
 <p class="small text-muted mb-1">You'll choose your collection time at checkout.</p>

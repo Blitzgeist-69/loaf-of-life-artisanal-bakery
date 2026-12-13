@@ -4,6 +4,7 @@ from django.conf import settings
 
 from products.models import ProductVariant
 from .utils import is_cake, read_line_key
+from discounts.utils import discount_for, get_valid_code
 
 
 def bag_contents(request):
@@ -42,11 +43,17 @@ def bag_contents(request):
             'line_total': line_total,
         })
 
+    discount_code = get_valid_code(
+        getattr(request, 'user', None), request.session.get('discount_code'))
+    discount = discount_for(total, discount_code)
+
     context = {
         'bag_items': bag_items,
         'total': total,
         'product_count': product_count,
-        'grand_total': total,
+        'discount_code': discount_code,
+        'discount': discount,
+        'grand_total': total - discount,
     }
 
     return context
