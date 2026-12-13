@@ -74,6 +74,17 @@
                         <li>{{ item.quantity }} &times; {{ item.variant.product.name }} ({{ item.variant.get_size_label_display }}){% if item.sliced %}, sliced{% endif %}{% if item.iced_message %}, message: &ldquo;{{ item.iced_message }}&rdquo;{% endif %}</li>
                         {% endfor %}
                     </ul>
+                    {% if order.status == 'paid' or order.status == 'ready' %}
+                    <form method="POST" action="{% url 'update_order_status' order.order_number %}">
+                        {% csrf_token %}
+                        {% if order.status == 'paid' %}
+                        <button type="submit" name="status" value="ready" class="btn btn-choc btn-sm rounded-0">Mark ready</button>
+                        {% else %}
+                        <button type="submit" name="status" value="collected" class="btn btn-choc btn-sm rounded-0">Mark collected</button>
+                        <button type="submit" name="status" value="paid" class="btn btn-link btn-sm">Undo ready</button>
+                        {% endif %}
+                    </form>
+                    {% endif %}                    
                 </div>
                 {% endfor %}
                 {% empty %}

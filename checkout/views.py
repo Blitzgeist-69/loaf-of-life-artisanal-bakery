@@ -26,6 +26,10 @@ import stripe
 import json
 
 
+# Statuses staff can set. Cancelling goes through the customer's refund.
+STAFF_STATUSES = ('paid', 'ready', 'collected')
+
+
 def bag_has_cake(request):
     """True if any line in the session bag is a cake."""
     bag_items = bag_contents(request)['bag_items']
@@ -236,3 +240,26 @@ def daily_orders(request):
         'baking_list': baking_list,
     }
     return render(request, 'checkout/daily_orders.html', context)
+
+
+@staff_required
+@require_POST
+def update_order_status(request, order_number):
+    """ Staff mark an order as ready or collected """
+    order = get_object_or_404(Order, order_number=order_number)
+    status = request.POST.get('status')
+
+    if order.status == 'cancelled' or status not in STAFF_STATUSES:
+        messages.error(request, "That order's status can't be changed here.")
+    else:
+        order.status = status
+        order.save()
+        messages.success(request, (
+            f'Order {order.order_number[:8]} marked as '
+            f'{order.get_status_display().lower()}.'))
+
+    if order.collection_slot:
+        day = order.collection_slot.date
+    else:
+        day = timezone.localdate()
+    return redirect(f"{reverse('daily_orders')}?date={day.isoformat()}")
