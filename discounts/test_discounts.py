@@ -1,9 +1,11 @@
+from decimal import Decimal
 from allauth.account.models import EmailAddress
 from allauth.account.signals import email_confirmed
 from django.core import mail
 from django.contrib.auth.models import User
 from django.db import IntegrityError, transaction
 from django.test import TestCase
+from django.urls import reverse
 
 from .models import DiscountCode
 
@@ -88,3 +90,57 @@ class WelcomeCodeTests(DiscountTestCase):
         self.confirm_email(self.other)
         codes = DiscountCode.objects.values_list('code', flat=True)
         self.assertEqual(len(set(codes)), 2)
+
+
+class BagDiscountTests(DiscountTestCase):
+
+    def setUp(self):
+        super().setUp()
+        self.discount_code = self.give_code(self.customer)
+
+    def set_bag(self):
+        """£10.00 of bread and a £26.00 cake: £36.00 in total."""
+        session = self.client.session
+        session['bag'] = {'4|0|': 2, '13|0|Happy Birthday': 1}
+        session.save()
+
+    def apply(self, code):
+        return self.client.post(
+            reverse('apply_discount'), {'discount_code': code})
+
+    def bag_context(self):
+        return self.client.get(reverse('view_bag')).context
+
+    def test_own_code_takes_10_percent_off(self):
+        self.login(self.customer)
+        self.set_bag()
+        self.apply('welcome-abc123')
+        context = self.bag_context()
+        self.assertEqual(context['discount'], Decimal('3.60'))
+        self.assertEqual(context['grand_total'], Decimal('32.40'))
+
+    def test_someone_elses_code_is_refused(self):
+        self.login(self.other)
+        self.set_bag()
+        self.apply('WELCOME-ABC123')
+        self.assertEqual(self.bag_context()['grand_total'], Decimal('36.00'))
+
+    def test_used_code_is_refused(self):
+        self.discount_code.used = True
+        self.discount_code.save()
+        self.login(self.customer)
+        self.set_bag()
+        self.apply('WELCOME-ABC123')
+        self.assertEqual(self.bag_context()['grand_total'], Decimal('36.00'))
+
+    def test_visitor_cannot_use_a_code(self):
+        self.set_bag()
+        self.apply('WELCOME-ABC123')
+        self.assertNotIn('discount_code', self.client.session)
+
+    def test_code_can_be_removed(self):
+        self.login(self.customer)
+        self.set_bag()
+        self.apply('WELCOME-ABC123')
+        self.client.post(reverse('remove_discount'))
+        self.assertEqual(self.bag_context()['grand_total'], Decimal('36.00'))
