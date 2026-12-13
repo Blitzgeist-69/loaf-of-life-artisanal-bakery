@@ -16,6 +16,7 @@ from collections_app.slots import (
     bookable_slots, create_missing_slots, find_slot, slot_is_bookable
 )
 from .utils import create_line_items
+from discounts.utils import apply_code_to_order, get_valid_code
 
 import stripe
 import json
@@ -49,6 +50,7 @@ def cache_checkout_data(request):
             'save_info': request.POST.get('save_info'),
             'username': request.user,
             'slot': str(slot.id),
+            'discount_code': request.session.get('discount_code', ''),
         })
         return HttpResponse(status=200)
     except Exception as e:
@@ -90,6 +92,12 @@ def checkout(request):
                     'Please check your bag and try again.'))
                 order.delete()
                 return redirect(reverse('view_bag'))
+
+            discount_code = get_valid_code(
+                request.user, request.session.get('discount_code'))
+            if discount_code:
+                apply_code_to_order(order, discount_code)
+            request.session.pop('discount_code', None)
 
             request.session['save_info'] = 'save-info' in request.POST
             return redirect(

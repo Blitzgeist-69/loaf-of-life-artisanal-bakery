@@ -9,6 +9,8 @@ from .models import Order
 from .utils import create_line_items
 from profiles.models import UserProfile
 from collections_app.slots import find_slot
+from discounts.models import DiscountCode
+from discounts.utils import apply_code_to_order
 
 import stripe
 
@@ -71,6 +73,15 @@ class StripeWH_Handler:
                 profile.default_phone_number = billing_details.phone
                 profile.save()
 
+        # The customer's welcome code, if they used one
+        discount_code = None
+        if profile:
+            discount_code = DiscountCode.objects.filter(
+                user_profile=profile,
+                code=intent.metadata.get('discount_code', ''),
+                used=False,
+            ).first()
+
         # The checkout view normally creates the order first,
         # so wait up to 5 seconds for it before creating it here
         order = None
@@ -100,6 +111,8 @@ class StripeWH_Handler:
                 stripe_pid=pid,
             )
             create_line_items(order, json.loads(bag))
+            if discount_code:
+                apply_code_to_order(order, discount_code)
         except Exception as e:
             if order:
                 order.delete()

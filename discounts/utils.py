@@ -1,4 +1,5 @@
 # Welcome discount code rules for Loaf of Life
+from django.utils import timezone
 from decimal import Decimal, ROUND_HALF_UP
 import secrets
 
@@ -41,6 +42,7 @@ def send_welcome_email(discount_code):
         fail_silently=True,
     )
 
+
 def get_valid_code(user, code_text):
     """ The user's own unused code matching this text, or None. """
     if user is None or not user.is_authenticated or not code_text:
@@ -59,3 +61,12 @@ def discount_for(total, discount_code):
     discount = total * discount_code.percent / Decimal('100')
     return discount.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
 
+
+def apply_code_to_order(order, discount_code):
+    """Take the discount off a paid order and use up the code."""
+    order.discount_amount = discount_for(order.order_total, discount_code)
+    order.update_total()
+    discount_code.used = True
+    discount_code.used_at = timezone.now()
+    discount_code.order = order
+    discount_code.save()
