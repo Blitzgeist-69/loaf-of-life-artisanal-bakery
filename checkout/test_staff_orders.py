@@ -115,3 +115,61 @@ class DailyOrdersPageTests(StaffOrdersTestCase):
         self.login(self.staff)
         baking_list = self.page().context['baking_list']
         self.assertEqual([row['total'] for row in baking_list], [2])
+
+
+class OrderStatusTests(StaffOrdersTestCase):
+
+    def setUp(self):
+        super().setUp()
+        self.order = self.make_order(self.morning)
+
+    def set_status(self, status):
+        return self.client.post(
+            reverse('update_order_status', args=[self.order.order_number]),
+            {'status': status})
+
+    def test_staff_can_mark_an_order_ready(self):
+        self.login(self.staff)
+        self.set_status('ready')
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, 'ready')
+
+    def test_staff_can_mark_an_order_collected(self):
+        self.login(self.staff)
+        self.set_status('collected')
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, 'collected')
+
+    def test_staff_cannot_cancel_here(self):
+        self.login(self.staff)
+        self.set_status('cancelled')
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, 'paid')
+
+    def test_cancelled_order_cannot_be_changed(self):
+        self.order.status = 'cancelled'
+        self.order.save()
+        self.login(self.staff)
+        self.set_status('ready')
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, 'cancelled')
+
+    def test_customer_cannot_change_status(self):
+        self.login(self.customer)
+        response = self.set_status('ready')
+        self.assertEqual(response.status_code, 403)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, 'paid')
+
+    def test_status_can_only_be_changed_by_post(self):
+        self.login(self.staff)
+        response = self.client.get(
+            reverse('update_order_status', args=[self.order.order_number]))
+        self.assertEqual(response.status_code, 405)
+
+    def test_returns_to_that_days_orders(self):
+        self.login(self.staff)
+        response = self.set_status('ready')
+        self.assertRedirects(
+            response,
+            f"{reverse('daily_orders')}?date={self.today.isoformat()}")
