@@ -1,13 +1,16 @@
 # Adapted from Code Institute's Boutique Ado walkthrough
 
+from datetime import datetime, timedelta
 from django.shortcuts import render, redirect, reverse, get_object_or_404
 from django.views.decorators.http import require_POST
 from django.contrib import messages
 from django.conf import settings
 from django.http import HttpResponse
+from django.db.models import Sum
+from django.utils import timezone
 
 from .forms import OrderForm
-from .models import Order
+from .models import Order, OrderLineItem
 from products.models import ProductVariant
 from profiles.forms import UserProfileForm
 from profiles.models import UserProfile
@@ -17,6 +20,7 @@ from collections_app.slots import (
 )
 from .utils import create_line_items
 from discounts.utils import apply_code_to_order, get_valid_code
+from loaf_of_life.decorators import staff_required
 
 import stripe
 import json
@@ -184,3 +188,51 @@ def checkout_success(request, order_number):
     }
 
     return render(request, template, context)
+
+
+def chosen_day(request):
+    """ The day asked for as ?date=YYYY-MM-DD, or today """
+    try:
+        return datetime.strptime(
+            request.GET.get('date', ''), '%Y-%m-%d').date()
+    except ValueError:
+        return timezone.localdate()
+
+
+@staff_required
+def daily_orders(request):
+    """ Staff page: one day's orders and what needs baking """
+    day = chosen_day(request)
+    orders = (
+        Order.objects
+        .filter(collection_slot__date=day)
+        .exclude(status='cancelled')
+        .select_related('collection_slot')
+        .prefetch_related('lineitems__variant__product')
+        .order_by('collection_slot__start_time', 'date')
+    )
+
+    # Add up each product size across the day's orders
+    totals = (
+        OrderLineItem.objects
+        .filter(order__in=orders)
+        .values('variant')
+        .annotate(total=Sum('quantity'))
+    )
+    variants = ProductVariant.objects.select_related('product').in_bulk(
+        [row['variant'] for row in totals])
+    baking_list = [
+        {'variant': variants[row['variant']], 'total': row['total']}
+        for row in totals
+    ]
+    baking_list.sort(
+        key=lambda row: (row['variant'].product.name, row['variant'].price))
+
+    context = {
+        'day': day,
+        'previous_day': day - timedelta(days=1),
+        'next_day': day + timedelta(days=1),
+        'orders': orders,
+        'baking_list': baking_list,
+    }
+    return render(request, 'checkout/daily_orders.html', context)

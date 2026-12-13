@@ -18,4 +18,5 @@ urlpatterns = [
     path('profile/', include('profiles.urls')),
     path('reviews/', include('reviews.urls')),
     path('staff/slots/', include('collections_app.urls')),
+    path('staff/orders/', include('checkout.staff_urls')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
