@@ -706,7 +706,7 @@ Django templates can't be validated directly, so each page was opened on the dep
 
 | Page | URL | Result | Evidence |
 | --- | --- | --- | --- |
-| Home | `/` | | [html-01](documentation/testing/validators/html-01-home.png) |
+| Home | `/` | Pass | [html-01](documentation/testing/validators/html-01-home.png) |
 | All products | `/products/` | | [html-02](documentation/testing/validators/html-02-products.png) |
 | Product (bread) | `/products/2/` | | [html-03](documentation/testing/validators/html-03-bread.png) |
 | Product (cake, with reviews) | `/products/7/` | | [html-04](documentation/testing/validators/html-04-cake.png) |
