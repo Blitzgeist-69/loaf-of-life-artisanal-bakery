@@ -28,7 +28,7 @@
                 <div class="d-block d-md-none">
                     <div class="row">
                         <div class="col">
-                            {% include "bag/bag-total.html" %}
+                            {% include "bag/bag-total.html" with prefix="m" %}
                         </div>
                     </div>
                     <div class="row">
@@ -94,7 +94,7 @@
                         {% endfor %}
                             <tr>
                                 <td colspan="5" class="pt-5 text-right">
-                                    {% include "bag/bag-total.html" %}
+                                    {% include "bag/bag-total.html" with prefix="d" %}
                                 </td>
                             </tr>
                             <tr>
