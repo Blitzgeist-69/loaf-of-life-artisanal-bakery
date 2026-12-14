@@ -12,7 +12,7 @@ The project is built with Django, a relational Postgres database, HTML/CSS with 
 
 **Live Site:**
 
-[TODO: add Heroku URL]
+[ Loaf of Life ](https://loaf-of-life-1fd749852650.herokuapp.com/)
 
 ## Contents
 

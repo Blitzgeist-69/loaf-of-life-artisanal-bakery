@@ -113,10 +113,7 @@
                                 aria-expanded="false"
                                 >Staff menu</a
                             >
-                            <div
-                                class="dropdown-menu dropdown-menu-right rounded-0"
-                                aria-labelledby="staff-menu"
-                            >
+                            <div class="dropdown-menu dropdown-menu-right rounded-0">
                                 <a class="dropdown-item" href="{% url 'add_product' %}">Add a product</a>
                                 <a class="dropdown-item" href="{% url 'products' %}">Edit products (open a product)</a>
                                 <a class="dropdown-item" href="{% url 'slot_list' %}">Collection slots</a>
@@ -138,10 +135,7 @@
                                 aria-expanded="false"
                                 >My account</a
                             >
-                            <div
-                                class="dropdown-menu dropdown-menu-right rounded-0"
-                                aria-labelledby="account-menu"
-                            >
+                            <div class="dropdown-menu dropdown-menu-right rounded-0">
                                 {% if request.user.is_authenticated %}
                                 <a class="dropdown-item" href="{% url 'profile' %}"
                                     >My profile and orders</a
@@ -256,7 +250,7 @@
 
         {% block postloadjs %}
 
-        <script type="text/javascript">
+        <script>
             $(".toast").toast("show");
         </script>
 
