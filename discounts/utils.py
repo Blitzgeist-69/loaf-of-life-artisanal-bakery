@@ -70,3 +70,9 @@ def apply_code_to_order(order, discount_code):
     discount_code.used_at = timezone.now()
     discount_code.order = order
     discount_code.save()
+
+
+def release_code(order):
+    """Give back a welcome code used on an order that's been cancelled."""
+    DiscountCode.objects.filter(order=order).update(
+        used=False, used_at=None, order=None)

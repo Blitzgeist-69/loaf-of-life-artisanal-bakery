@@ -14,6 +14,7 @@ from .forms import UserProfileForm
 from collections_app.slots import find_slot, slot_is_bookable, bookable_slots
 from discounts.models import DiscountCode
 from checkout.models import Order
+from discounts.utils import release_code
 
 
 def get_own_order(request, order_number):
@@ -121,7 +122,11 @@ def cancel_order(request, order_number):
 
     order.status = 'cancelled'
     order.save()
-    messages.success(request, (
+    release_code(order)
+    message = (
         f'Order {order.order_number} has been cancelled. A refund of '
-        f'£{order.grand_total} will reach your card in 5 to 10 days.'))
+        f'£{order.grand_total} will reach your card in 5 to 10 days.')
+    if order.discount_amount:
+        message += ' Your welcome code can be used again.'
+    messages.success(request, message)
     return redirect('order_history', order_number)
