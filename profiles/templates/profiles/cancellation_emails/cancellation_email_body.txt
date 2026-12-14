@@ -1,0 +1,12 @@
+{% autoescape off %}Hello {{ order.full_name }},
+
+Your Loaf of Life order {{ order.order_number }} has been cancelled.
+
+A refund of £{{ order.grand_total }} has been made to the card you paid with. It should reach your account in 5 to 10 days.
+{% if order.discount_amount %}
+Your welcome code can be used again on your next order.
+{% endif %}
+If you have any questions, contact us at {{ contact_email }}.
+
+Thank you for ordering from Loaf of Life.
+{% endautoescape %}

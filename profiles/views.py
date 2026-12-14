@@ -8,6 +8,8 @@ import stripe
 
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
+from django.core.mail import send_mail
+from django.template.loader import render_to_string
 
 from .models import UserProfile
 from .forms import UserProfileForm
@@ -100,6 +102,18 @@ def change_slot(request, order_number):
     return redirect('order_history', order_number)
 
 
+def send_cancellation_email(order):
+    """ Tell the customer their order is cancelled and refunded """
+    subject = render_to_string(
+        'profiles/cancellation_emails/cancellation_email_subject.txt',
+        {'order': order}).strip()
+    body = render_to_string(
+        'profiles/cancellation_emails/cancellation_email_body.txt',
+        {'order': order, 'contact_email': settings.DEFAULT_FROM_EMAIL})
+    send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [order.email],
+              fail_silently=True)
+
+
 @login_required
 @require_POST
 def cancel_order(request, order_number):
@@ -123,6 +137,7 @@ def cancel_order(request, order_number):
     order.status = 'cancelled'
     order.save()
     release_code(order)
+    send_cancellation_email(order)
     message = (
         f'Order {order.order_number} has been cancelled. A refund of '
         f'£{order.grand_total} will reach your card in 5 to 10 days.')

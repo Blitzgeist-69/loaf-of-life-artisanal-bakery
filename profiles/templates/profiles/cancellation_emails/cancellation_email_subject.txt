@@ -1,0 +1,1 @@
+Loaf of Life order cancelled: {{ order.order_number }}
