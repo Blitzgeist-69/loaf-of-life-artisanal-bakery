@@ -7,6 +7,7 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
+from django.core import mail
 
 from checkout.models import Order, OrderLineItem
 from collections_app.models import CollectionSlot
@@ -163,3 +164,24 @@ class CancelWelcomeCodeTests(OrderTestCase):
         self.cancel()
         self.discount_code.refresh_from_db()
         self.assertTrue(self.discount_code.used)
+
+
+class CancelEmailTests(OrderTestCase):
+
+    def cancel(self):
+        url = reverse('cancel_order', args=[self.order.order_number])
+        return self.client.post(url)
+
+    @patch('profiles.views.stripe.Refund.create')
+    def test_cancelling_emails_the_customer(self, mock_refund):
+        self.cancel()
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ['test@example.com'])
+        self.assertIn(self.order.order_number, mail.outbox[0].subject)
+        self.assertIn('cancelled', mail.outbox[0].body)
+
+    @patch('profiles.views.stripe.Refund.create')
+    def test_failed_refund_sends_no_email(self, mock_refund):
+        mock_refund.side_effect = stripe.error.StripeError('Refund failed')
+        self.cancel()
+        self.assertEqual(len(mail.outbox), 0)
