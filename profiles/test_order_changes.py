@@ -11,6 +11,7 @@ from django.utils import timezone
 from checkout.models import Order, OrderLineItem
 from collections_app.models import CollectionSlot
 from products.models import ProductVariant
+from discounts.models import DiscountCode
 
 
 class OrderTestCase(TestCase):
@@ -134,3 +135,31 @@ class CancelOrderTests(OrderTestCase):
         response = self.cancel(other_order)
         self.assertEqual(response.status_code, 404)
         mock_refund.assert_not_called()
+
+
+class CancelWelcomeCodeTests(OrderTestCase):
+
+    def setUp(self):
+        super().setUp()
+        self.discount_code = DiscountCode.objects.create(
+            user_profile=self.user.userprofile, code='WELCOME-ABC123',
+            used=True, used_at=timezone.now(), order=self.order)
+
+    def cancel(self):
+        url = reverse('cancel_order', args=[self.order.order_number])
+        return self.client.post(url)
+
+    @patch('profiles.views.stripe.Refund.create')
+    def test_cancelling_gives_the_welcome_code_back(self, mock_refund):
+        self.cancel()
+        self.discount_code.refresh_from_db()
+        self.assertFalse(self.discount_code.used)
+        self.assertIsNone(self.discount_code.used_at)
+        self.assertIsNone(self.discount_code.order)
+
+    @patch('profiles.views.stripe.Refund.create')
+    def test_failed_refund_keeps_the_code_used(self, mock_refund):
+        mock_refund.side_effect = stripe.error.StripeError('Refund failed')
+        self.cancel()
+        self.discount_code.refresh_from_db()
+        self.assertTrue(self.discount_code.used)
