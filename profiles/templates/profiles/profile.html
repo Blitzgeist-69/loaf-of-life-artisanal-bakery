@@ -27,7 +27,7 @@
         </div>
         <div class="row">
             <div class="col-12 col-lg-6 mb-5">
-                <h3 class="h6 text-muted">Saved details</h3>
+                <h2 class="h6 text-muted">Saved details</h2>
                 <p class="small">These fill in the checkout form for you.</p>
                 <form class="mt-3 clearfix" action="{% url 'profile' %}" method="POST" id="profile-update-form">
                     {% csrf_token %}
@@ -35,7 +35,7 @@
                     <button class="btn btn-black rounded-0 text-uppercase float-right">Update details</button>
                 </form>
                 <div class="review-card mt-5">
-                    <h3 class="h6 font-weight-bold">Your welcome code</h3>
+                    <h2 class="h6 font-weight-bold">Your welcome code</h2>
                     {% if welcome_code and not welcome_code.used %}
                     <p class="mb-0">Use <strong>{{ welcome_code.code }}</strong> in your bag for {{ welcome_code.percent }}% off your first order.</p>
                     {% elif welcome_code %}
@@ -46,7 +46,7 @@
                 </div>  
             </div>          
             <div class="col-12 col-lg-6">
-                <h3 class="h6 text-muted">Order history</h3>
+                <h2 class="h6 text-muted">Order history</h2>
                 {% if orders %}
                 <div class="order-history table-responsive">
                     <table class="table table-sm table-borderless">

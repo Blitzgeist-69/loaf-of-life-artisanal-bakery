@@ -30,7 +30,7 @@
         <div class="row">
             <div class="col-12 col-lg-7">
                 <div class="order-confirmation-wrapper p-2 border">
-                    <h3 class="h6 text-muted">Order info</h3>
+                    <h2 class="h6 text-muted">Order info</h2>
                     <div class="row">
                         <div class="col-12 col-md-4">
                             <p class="mb-0 text-black font-weight-bold">Order number</p>
@@ -66,7 +66,7 @@
                     </div>
                     {% endif %}
 
-                    <h3 class="h6 text-muted mt-3">Items</h3>
+                    <h2 class="h6 text-muted mt-3">Items</h2>
                     {% for item in order.lineitems.all %}
                     <div class="row">
                         <div class="col-12 col-md-8">
@@ -83,7 +83,7 @@
                     </div>
                     {% endfor %}
 
-                    <h3 class="h6 text-muted mt-3">Your details</h3>
+                    <h2 class="h6 text-muted mt-3">Your details</h2>
                     <div class="row">
                         <div class="col-12 col-md-4">
                             <p class="mb-0 text-black font-weight-bold">Full name</p>
@@ -101,7 +101,7 @@
                         </div>
                     </div>
 
-                    <h3 class="h6 text-muted mt-3">Payment</h3>
+                    <h2 class="h6 text-muted mt-3">Payment</h2>
                     {% if order.discount_amount %}
                     <div class="row">
                         <div class="col-12 col-md-4">

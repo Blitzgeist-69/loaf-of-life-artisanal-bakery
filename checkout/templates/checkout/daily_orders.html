@@ -35,7 +35,7 @@
 
         <div class="row">
             <div class="col-12 col-lg-4 mb-4">
-                <h3 class="h5">To bake</h3>
+                <h2 class="h5">To bake</h2>
                 {% if baking_list %}
                 <table class="table table-sm">
                     <thead>
@@ -59,10 +59,10 @@
             </div>
 
             <div class="col-12 col-lg-8">
-                <h3 class="h5">Orders ({{ orders|length }})</h3>
+                <h2 class="h5">Orders ({{ orders|length }})</h2>
                 {% regroup orders by collection_slot as slot_groups %}
                 {% for group in slot_groups %}
-                <h4 class="h6 font-weight-bold mt-4">Collecting {{ group.grouper.start_time|time:"H:i" }} to {{ group.grouper.end_time|time:"H:i" }}</h4>
+                <h3 class="h6 font-weight-bold mt-4">Collecting {{ group.grouper.start_time|time:"H:i" }} to {{ group.grouper.end_time|time:"H:i" }}</h3>
                 {% for order in group.list %}
                 <div class="review-card mb-3">
                     <div class="d-flex justify-content-between flex-wrap">

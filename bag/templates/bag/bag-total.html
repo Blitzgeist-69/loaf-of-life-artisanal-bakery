@@ -4,7 +4,7 @@
 <p class="mt-4 mb-1">Subtotal: £{{ total|floatformat:2 }}</p>
 <p class="mb-1">Welcome discount ({{ discount_code.percent }}%): -£{{ discount|floatformat:2 }}</p>
 {% endif %}
-<h4 class="{% if not discount %}mt-4{% endif %}"><strong>Total: £{{ grand_total|floatformat:2 }}</strong></h4>
+<p class="h4 {% if not discount %}mt-4{% endif %}"><strong>Total: £{{ grand_total|floatformat:2 }}</strong></p>
 
 {% if user.is_authenticated %}
     {% if discount_code %}

@@ -27,7 +27,7 @@
         </div>
         <div class="row">
             <div class="col-12 col-lg-6 mb-4">
-                <h3 class="h6 text-muted">Order details</h3>
+                <h2 class="h6 text-muted">Order details</h2>
                 <p class="mb-1"><strong>Order number:</strong> {{ order.order_number }}</p>
                 <p class="mb-1"><strong>Placed:</strong> {{ order.date|date:"j F Y, H:i" }}</p>
                 <p class="mb-1"><strong>Status:</strong> {{ order.get_status_display }}</p>
@@ -38,7 +38,7 @@
                         Not booked
                     {% endif %}
                 </p>
-                <h3 class="h6 text-muted">Items</h3>
+                <h2 class="h6 text-muted">Items</h2>
                 <ul class="list-unstyled">
                     {% for item in order.lineitems.all %}
                     <li class="mb-1">{{ item.quantity }} x {{ item.variant }}{% if item.sliced %}, sliced{% endif %}{% if item.iced_message %}, message "{{ item.iced_message }}"{% endif %}: £{{ item.lineitem_total }}</li>
@@ -47,7 +47,7 @@
                 <p><strong>Total paid: £{{ order.grand_total }}</strong></p>
             </div>
             <div class="col-12 col-lg-6 mb-4">
-                <h3 class="h6 text-muted">Change or cancel</h3>
+                <h2 class="h6 text-muted">Change or cancel</h2>
                 {% if can_change %}
                     <p>You can change your collection time or cancel for a full refund until <strong>6pm on {{ cutoff|date:"l j F" }}</strong>.</p>
                     {% if slots %}
@@ -96,7 +96,7 @@
         <div class="modal-dialog">
             <div class="modal-content rounded-0">
                 <div class="modal-header">
-                    <h4 class="modal-title h5" id="cancel-modal-title">Cancel this order?</h4>
+                    <h3 class="modal-title h5" id="cancel-modal-title">Cancel this order?</h3>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
