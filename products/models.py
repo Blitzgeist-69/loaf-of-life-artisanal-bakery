@@ -41,7 +41,11 @@ class ProductVariant(models.Model):
         ('8 inch', '8 inch'),
     ]
 
-    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='variants')
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.CASCADE,
+        related_name='variants',
+    )
     size_label = models.CharField(max_length=20, choices=SIZE_CHOICES)
     price = models.DecimalField(
         max_digits=6,

@@ -65,7 +65,8 @@ def all_products(request):
         if 'q' in request.GET:
             query = request.GET['q']
             if not query:
-                messages.error(request, "You didn't enter any search criteria!")
+                messages.error(
+                    request, "You didn't enter any search criteria!")
                 return redirect(reverse('products'))
 
             search = query.strip().lower()
@@ -208,4 +209,3 @@ def delete_product(request, product_id):
     }
 
     return render(request, template, context)
-
