@@ -24,6 +24,7 @@ The project is built with Django, a relational Postgres database, HTML/CSS with 
   * [4. Skeleton (Wireframes)](#4-skeleton-wireframes)
   * [5. Surface (Look & Feel)](#5-surface-look--feel)
 * [User Stories](#user-stories)
+* [Features](#features)
 * [Business Rules](#business-rules)
 * [Entity Relationship Diagram](#entity-relationship-diagram)
 * [Data Schema](#data-schema)
@@ -181,7 +182,11 @@ Loaf of Life is a multi-page Django application split into apps, one for each re
 
 The wireframes were drawn in Balsamiq as low-fidelity layouts for the main screens on desktop and mobile. **Click a preview for the full image.** The yellow notes on each wireframe describe the behaviour.
 
-[TODO: list any differences between the wireframes and the finished site]
+The finished site follows the wireframes closely. The main differences are:
+
+* The welcome code is entered in the bag, so the discount shows before checkout.
+* The staff slots page has no separate Add slot button. Standard slots are created automatically and deactivated instead of deleted.
+* The daily orders page gained a "To bake" list that adds up each product across the day's orders.
 
 #### Home
 
@@ -387,9 +392,150 @@ Acceptance criteria and tasks are recorded on the issues. Stories are labelled M
 
 **Could Have (not in this release)**
 
-[TODO - add below and to project]
+* As a customer, I want to reorder a previous order in one click so that regular orders are quick.
+* As a customer, I want a reminder email the day before collection so that I don't forget.
+* As a visitor, I want to filter by dietary need so that I can find suitable products.
+* As a customer, I want to save favourite products so that I can find them again.
+* As a customer, I want a weekly loaf subscription so that my bread is ordered automatically.
+* As a staff member, I want to close several slots at once so that holidays are quick to set up.
 
 See [Future Features](#future-features).
+
+## Features
+
+Each feature below links to the user story it meets. More screenshots of every feature, and the tests behind them, are in [TESTING.md](TESTING.md).
+
+### Every page
+
+**Header and navigation**
+
+The header shows the logo, the Bread, Cakes, All products and Visit us links, a search box, My account and the bag total. Below 992px wide, the links fold into a menu button. Staff also see a Staff menu with their pages. A "Skip to main content" link appears on the first Tab key press, so keyboard users can jump past the header.
+
+![Header and menu](documentation/testing/manual/nav-02-menu.png)
+
+![Staff menu](documentation/testing/manual/nav-07-staff-menu.png)
+
+**Messages**
+
+Every action shows a toast message confirming what happened, or explaining what went wrong, such as an order limit or a full slot. (US08)
+
+**Footer**
+
+The footer shows the bakery's address, help links and social links.
+
+![Footer](documentation/testing/manual/nav-09-footer.png)
+
+**Error pages**
+
+Custom 403, 404 and 500 pages keep the site's header and footer, and link back to the home page.
+
+![404 page](documentation/testing/manual/err-01-404.png)
+
+### Home page (US01, US09, US10)
+
+The home page explains the bakery in one screen: a hero with Order bread and Order cakes buttons, How it works in three steps (choose, pay online, collect), three featured breads and cakes, a panel explaining the benefits of registering, including the 10% welcome code, and a Visit us section with the address, opening hours and a Google map (The map was not captured by the full page Dev Tools screenshot but is shown in other evidence).
+
+![Home page](documentation/testing/user-stories/us01-home.png)
+
+![Visit us](documentation/testing/user-stories/us10-visit-us.png)
+
+### Shopping
+
+**Products page (US02)**
+
+All products, or just Bread or Cakes, with their "from" price. Products can be sorted by price or name. The search checks names, descriptions and categories, and understands words like "loaf", "loaves" and "gateau".
+
+![Products page](documentation/testing/user-stories/us02-browse.png)
+
+**Product page (US03, US04, US18)**
+
+Each product shows its sizes and prices, allergens, average rating and reviews. Bread can be ordered sliced or unsliced. Cakes can have an iced message of up to 30 characters for £2.00. The price updates as soon as the size or message changes, so there are no surprises at checkout.
+
+![Product page](documentation/testing/user-stories/us03-product.png)
+
+![Live price with an iced message](documentation/testing/user-stories/us18-live-price.png)
+
+**Shopping bag (US05, US20)**
+
+The bag lists each item with its size, slicing and message. Quantities can be updated or removed. Order limits (6 of one item, 2 cakes, 12 items) are checked with a clear message. Logged-in customers enter their welcome code here and see the discount straight away.
+
+![Shopping bag](documentation/testing/user-stories/us05-bag.png)
+
+![Welcome code applied in the bag](documentation/testing/user-stories/us20-apply-code.png)
+
+### Checkout
+
+**Collection slots (US06)**
+
+Customers choose a collection time at checkout. Slots are grouped by day for the next 14 days, with no Sundays. Bread can be collected from tomorrow if ordered before 6pm. Cakes need 48 hours' notice. Full slots are shown but can't be chosen. Missing slots are created automatically.
+
+![Choosing a collection slot](documentation/testing/user-stories/us06a-slots.png)
+
+**Payment (US07, US08)**
+
+Card payments go through Stripe. A brown overlay with a spinner shows while the payment is confirmed. A declined card shows an error and no order is made. The success page shows the order, collection time and total, and a confirmation email is sent. If the browser closes during payment, the Stripe webhook still creates the order.
+
+![Payment](documentation/testing/user-stories/us07-payment.png)
+
+![Order confirmed](documentation/testing/manual/chk-09-success.png)
+
+![Confirmation email](documentation/testing/email/email-03-order.png)
+
+### Accounts
+
+**Registration and login (US09, US11)**
+
+Registration and login use django-allauth, with email confirmation. Pages that need an account send visitors to log in.
+
+![Registration](documentation/testing/user-stories/us09a-register.png)
+
+**Welcome code (US19)**
+
+Confirming an email address creates a 10% welcome code, which is emailed to the customer and shown on their profile. It works only for its owner, only once, and is only used up by a successful payment. If the order is later cancelled, the code can be used again.
+
+![Welcome code email](documentation/testing/email/email-02-welcome.png)
+
+**My profile (US12, US22)**
+
+Customers save their name and phone number, which fill in the checkout form next time. The profile also shows their welcome code and their order history.
+
+![My profile](documentation/testing/user-stories/us12-history.png)
+
+**Changing or cancelling an order (US13, US21)**
+
+Before the cutoff (6pm the day before collection, or two days before for cakes), customers can move their order to another slot or cancel it. Cancelling refunds the payment through Stripe, frees the place in the slot and sends a cancellation email. The order page shows the exact cutoff time.
+
+![Changing the collection slot](documentation/testing/user-stories/us13-change-slot.png)
+
+![Cancelling an order](documentation/testing/user-stories/us21-cancel.png)
+
+**Reviews (US14, US15)**
+
+Only customers who have bought a product can review it, once each, with a 1 to 5 star rating. Authors can edit or delete their own review. Everyone else gets a 403 page.
+
+![Writing a review](documentation/testing/user-stories/us14-review.png)
+
+### Staff pages
+
+All staff pages check that the user is staff. Customers get a 403 page and visitors are sent to log in.
+
+**Products (US16)**
+
+Staff add, edit and delete products, with all their sizes and prices on the same form. Sizes or products that have already been ordered can't be deleted, so order history is kept.
+
+![Staff product management](documentation/testing/user-stories/us16-staff-products.png)
+
+**Collection slots (US17)**
+
+Staff see every slot with its bookings, change capacities, deactivate slots for holidays, and delete extra slots that have no orders. Capacity can't be set below the number of bookings.
+
+![Staff collection slots](documentation/testing/user-stories/us17-staff-slots.png)
+
+**Daily orders (US23)**
+
+Staff see one day's orders grouped by collection time, with each customer's items, slicing and iced messages, and a "To bake" list adding up each product. Orders are marked Ready, then Collected.
+
+![Staff daily orders](documentation/testing/user-stories/us23-daily-orders.png)
 
 ## Business Rules
 
@@ -631,7 +777,6 @@ Every model also has an automatic `id` primary key, which is left out of the tex
 * JSHint - Testing
 * pep8ci / flake8 - Testing
 * Chrome DevTools and Lighthouse - Testing
-* WebAIM Contrast Checker and WAVE - Accessibility
 * coolors.co - Colour palette
 
 
@@ -723,11 +868,11 @@ These files are in the project root:
 
 `python manage.py migrate`
 
-`python manage.py loaddata categories`
+`python manage.py loaddata categories_1`
 
-`python manage.py loaddata products`
+`python manage.py loaddata products_1`
 
-`python manage.py loaddata variants`
+`python manage.py loaddata variants_1`
 
 6. Create a superuser for Django admin and the staff pages
 
@@ -763,11 +908,11 @@ I deployed from the Heroku dashboard connected to GitHub.
 
 `python manage.py migrate`
 
-`python manage.py loaddata categories`
+`python manage.py loaddata categories_1`
 
-`python manage.py loaddata products`
+`python manage.py loaddata products_1`
 
-`python manage.py loaddata variants`
+`python manage.py loaddata variants_1`
 
 `python manage.py createsuperuser`
 
@@ -783,17 +928,53 @@ I deployed from the Heroku dashboard connected to GitHub.
 
 **d.** Upload product images to a `media` folder in the bucket.
 
-[TODO: add the exact bucket settings used]
+**e.** The bucket uses these settings, from its 'Permissions' tab.
+
+Cross-origin resource sharing (CORS):
+
+```json
+[
+    {
+        "AllowedHeaders": [
+            "Authorization"
+        ],
+        "AllowedMethods": [
+            "GET"
+        ],
+        "AllowedOrigins": [
+            "*"
+        ],
+        "ExposeHeaders": []
+    }
+]
+```
+
+Bucket policy, allowing anyone to read (but not change) the site's files:
+
+```json
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "PublicReadGetObject",
+            "Effect": "Allow",
+            "Principal": "*",
+            "Action": "s3:GetObject",
+            "Resource": "arn:aws:s3:::loaf-of-life-artisanal-bakery/*"
+        }
+    ]
+}
+```
 
 ### Stripe
 
 **a.** In the Stripe dashboard (test mode), copy the publishable and secret keys into the Config Vars.
 
-**b.** Under 'Developers' — 'Webhooks', add an endpoint for `https://[TODO: app URL]/checkout/wh/` (with the final slash), select all events and save.
+**b.** In Workbench — 'Webhooks', create an event destination for `https://loaf-of-life-1fd749852650.herokuapp.com/checkout/wh/` (with the final slash), choose the `payment_intent.succeeded` and `payment_intent.payment_failed` events, and save.
 
-**c.** Reveal the endpoint's signing secret and add it to the Config Vars as `STRIPE_WH_SECRET`, then redeploy.
+**c.** Reveal the destination's signing secret and add it to the Config Vars as `STRIPE_WH_SECRET`, then redeploy.
 
-**d.** Place a test order with card `4242 4242 4242 4242` and check that the webhook events show green ticks.
+**d.** Place a test order with card `4242 4242 4242 4242` and check that the webhook deliveries show a 200 response.
 
 ### Gmail
 
@@ -820,7 +1001,6 @@ These Could Have user stories were considered and deliberately left out of this 
 * Saving favourite products.
 * A weekly loaf subscription with Stripe subscriptions.
 * Uploading a photo or design for a celebration cake.
-* A daily production list showing how many of each loaf and cake to bake.
 * Closing several collection slots at once for holidays.
 * Slot capacity counted in loaves and cakes instead of orders.
 
