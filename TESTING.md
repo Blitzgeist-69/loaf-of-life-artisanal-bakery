@@ -707,19 +707,19 @@ Django templates can't be validated directly, so each page was opened on the dep
 | Page | URL | Result | Evidence |
 | --- | --- | --- | --- |
 | Home | `/` | Pass | [html-01](documentation/testing/validators/html-01-home.png) |
-| All products | `/products/` | | [html-02](documentation/testing/validators/html-02-products.png) |
-| Product (bread) | `/products/2/` | | [html-03](documentation/testing/validators/html-03-bread.png) |
-| Product (cake, with reviews) | `/products/7/` | | [html-04](documentation/testing/validators/html-04-cake.png) |
-| Bag (with items) | `/bag/` | | [html-05](documentation/testing/validators/html-05-bag.png) |
-| Checkout | `/checkout/` | | [html-06](documentation/testing/validators/html-06-checkout.png) |
-| Checkout success | After an order | | [html-07](documentation/testing/validators/html-07-success.png) |
-| My Profile | `/profile/` | | [html-08](documentation/testing/validators/html-08-profile.png) |
-| Order page | From My Profile | | [html-09](documentation/testing/validators/html-09-order.png) |
-| Edit review | From a product page | | [html-10](documentation/testing/validators/html-10-edit-review.png) |
-| Delete review | From a product page | | [html-11](documentation/testing/validators/html-11-delete-review.png) |
-| Sign up | `/accounts/signup/` | | [html-12](documentation/testing/validators/html-12-signup.png) |
-| Log in | `/accounts/login/` | | [html-13](documentation/testing/validators/html-13-login.png) |
-| Log out | `/accounts/logout/` | | [html-14](documentation/testing/validators/html-14-logout.png) |
+| All products | `/products/` | Pass | [html-02](documentation/testing/validators/html-02-products.png) |
+| Product (bread) | `/products/2/` | Pass | [html-03](documentation/testing/validators/html-03-bread.png) |
+| Product (cake, with reviews) | `/products/7/` | Pass | [html-04](documentation/testing/validators/html-04-cake.png) |
+| Bag (with items) | `/bag/` | Pass | [html-05](documentation/testing/validators/html-05-bag.png) |
+| Checkout | `/checkout/` | Pass | [html-06](documentation/testing/validators/html-06-checkout.png) |
+| Checkout success | After an order | Pass | [html-07](documentation/testing/validators/html-07-success.png) |
+| My Profile | `/profile/` | Pass | [html-08](documentation/testing/validators/html-08-profile.png) |
+| Order page | From My Profile | Pass | [html-09](documentation/testing/validators/html-09-order.png) |
+| Edit review | From a product page | Pass | [html-10](documentation/testing/validators/html-10-edit-review.png) |
+| Delete review | From a product page | Pass | [html-11](documentation/testing/validators/html-11-delete-review.png) |
+| Sign up | `/accounts/signup/` | Pass | [html-12](documentation/testing/validators/html-12-signup.png) |
+| Log in | `/accounts/login/` | Pass | [html-13](documentation/testing/validators/html-13-login.png) |
+| Log out | `/accounts/logout/` | Pass | [html-14](documentation/testing/validators/html-14-logout.png) |
 | Add product | `/products/add/` | | [html-15](documentation/testing/validators/html-15-add-product.png) |
 | Edit product | `/products/edit/2/` | | [html-16](documentation/testing/validators/html-16-edit-product.png) |
 | Delete product | From the edit page | | [html-17](documentation/testing/validators/html-17-delete-product.png) |
