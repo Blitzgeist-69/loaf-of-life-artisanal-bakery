@@ -71,7 +71,7 @@ This project showcases full-stack skills including:
 
 **Live Site:**
 
-[TODO: add Heroku "loaf-of-life" URL]
+https://loaf-of-life-1fd749852650.herokuapp.com/
 
 **GitHub Repo:**
 
@@ -651,7 +651,7 @@ Loaf of Life is built with Django and hosted on Heroku, with a Postgres database
 
 **Live site:**
 
-[TODO: add Heroku URL]
+https://loaf-of-life-1fd749852650.herokuapp.com/
 
 **GitHub repository:**
 
@@ -747,7 +747,7 @@ and copy the `whsec_...` secret it prints into `env.py`.
 
 ### Heroku deployment
 
-[TODO: add Heroku app name]
+Heroku app name: 'loaf-of-life'
 
 I deployed from the Heroku dashboard connected to GitHub.
 

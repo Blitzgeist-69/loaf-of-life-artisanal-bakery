@@ -720,14 +720,14 @@ Django templates can't be validated directly, so each page was opened on the dep
 | Sign up | `/accounts/signup/` | Pass | [html-12](documentation/testing/validators/html-12-signup.png) |
 | Log in | `/accounts/login/` | Pass | [html-13](documentation/testing/validators/html-13-login.png) |
 | Log out | `/accounts/logout/` | Pass | [html-14](documentation/testing/validators/html-14-logout.png) |
-| Add product | `/products/add/` | | [html-15](documentation/testing/validators/html-15-add-product.png) |
-| Edit product | `/products/edit/2/` | | [html-16](documentation/testing/validators/html-16-edit-product.png) |
-| Delete product | From the edit page | | [html-17](documentation/testing/validators/html-17-delete-product.png) |
-| Collection slots | `/staff/slots/` | | [html-18](documentation/testing/validators/html-18-slots.png) |
-| Delete slot | From the slots page | | [html-19](documentation/testing/validators/html-19-delete-slot.png) |
-| Daily orders | `/staff/orders/` | | [html-20](documentation/testing/validators/html-20-orders.png) |
-| 403 | As a customer, `/staff/orders/` | | [html-21](documentation/testing/validators/html-21-403.png) |
-| 404 | `/no-such-page/` | | [html-22](documentation/testing/validators/html-22-404.png) |
+| Add product | `/products/add/` | Pass | [html-15](documentation/testing/validators/html-15-add-product.png) |
+| Edit product | `/products/edit/2/` | Pass | [html-16](documentation/testing/validators/html-16-edit-product.png) |
+| Delete product | From the edit page | Pass | [html-17](documentation/testing/validators/html-17-delete-product.png) |
+| Collection slots | `/staff/slots/` | Pass | [html-18](documentation/testing/validators/html-18-slots.png) |
+| Delete slot | From the slots page | Pass | [html-19](documentation/testing/validators/html-19-delete-slot.png) |
+| Daily orders | `/staff/orders/` | Pass | [html-20](documentation/testing/validators/html-20-orders.png) |
+| 403 | As a customer, `/staff/orders/` | Pass | [html-21](documentation/testing/validators/html-21-403.png) |
+| 404 | `/no-such-page/` | Pass | [html-22](documentation/testing/validators/html-22-404.png) |
 
 ### CSS
 
@@ -735,10 +735,10 @@ Checked with the [W3C CSS Validator (Jigsaw)](https://jigsaw.w3.org/css-validato
 
 | File | Result | Evidence |
 | --- | --- | --- |
-| `static/css/base.css` | | [css-01](documentation/testing/validators/css-01-base.png) |
-| `home/static/home/css/home.css` | | [css-02](documentation/testing/validators/css-02-home.png) |
-| `checkout/static/checkout/css/checkout.css` | | [css-03](documentation/testing/validators/css-03-checkout.png) |
-| `profiles/static/profiles/css/profile.css` | | [css-04](documentation/testing/validators/css-04-profile.png) |
+| `static/css/base.css` | Pass | [css-01](documentation/testing/validators/css-01-base.png) |
+| `home/static/home/css/home.css` | Pass | [css-02](documentation/testing/validators/css-02-home.png) |
+| `checkout/static/checkout/css/checkout.css` | Pass | [css-03](documentation/testing/validators/css-03-checkout.png) |
+| `profiles/static/profiles/css/profile.css` | Pass | [css-04](documentation/testing/validators/css-04-profile.png) |
 
 ### JavaScript
 
@@ -746,10 +746,10 @@ Checked with [JSHint](https://jshint.com/), with `/* jshint esversion: 11, jquer
 
 | File | Result | Evidence |
 | --- | --- | --- |
-| `checkout/static/checkout/js/stripe_elements.js` | | [js-01](documentation/testing/validators/js-01-stripe.png) |
-| `products/templates/products/includes/quantity_input_script.html` | | [js-02](documentation/testing/validators/js-02-quantity.png) |
-| `products/templates/products/product_detail.html` (live price script) | | [js-03](documentation/testing/validators/js-03-live-price.png) |
-| `templates/base.html` (toast script) | | [js-04](documentation/testing/validators/js-04-toasts.png) |
+| `checkout/static/checkout/js/stripe_elements.js` | Pass | [js-01](documentation/testing/validators/js-01-stripe.png) |
+| `products/templates/products/includes/quantity_input_script.html` | Pass | [js-02](documentation/testing/validators/js-02-quantity.png) |
+| `products/templates/products/product_detail.html` (live price script) | Pass | [js-03](documentation/testing/validators/js-03-live-price.png) |
+| `templates/base.html` (toast script) | Pass | [js-04](documentation/testing/validators/js-04-toasts.png) |
 
 `Stripe` is reported as an undefined variable because it comes from Stripe's own script, which is expected.
 
@@ -773,37 +773,16 @@ Lighthouse was run in Chrome DevTools in an Incognito window, so browser extensi
 
 | Page | Device | Performance | Accessibility | Best practices | SEO | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| Home | Desktop | | | | | [lh-01](documentation/testing/lighthouse/lh-01-home-desktop.png) |
-| Home | Mobile | | | | | [lh-02](documentation/testing/lighthouse/lh-02-home-mobile.png) |
-| All products | Desktop | | | | | [lh-03](documentation/testing/lighthouse/lh-03-products-desktop.png) |
-| All products | Mobile | | | | | [lh-04](documentation/testing/lighthouse/lh-04-products-mobile.png) |
-| Product | Desktop | | | | | [lh-05](documentation/testing/lighthouse/lh-05-product-desktop.png) |
-| Product | Mobile | | | | | [lh-06](documentation/testing/lighthouse/lh-06-product-mobile.png) |
-| Bag | Desktop | | | | | [lh-07](documentation/testing/lighthouse/lh-07-bag-desktop.png) |
-| Checkout | Desktop | | | | | [lh-08](documentation/testing/lighthouse/lh-08-checkout-desktop.png) |
-| My Profile | Desktop | | | | | [lh-09](documentation/testing/lighthouse/lh-09-profile-desktop.png) |
+| Home | Desktop | 90 | 100 | 100 | 91 | [lh-01](documentation/testing/lighthouse/lh-01-home-desktop.png) |
+| Home | Mobile | 67 | 100 | 100 | 91 | [lh-02](documentation/testing/lighthouse/lh-02-home-mobile.png) |
+| All products | Desktop | 85 | 95 | 100 | 82 | [lh-03](documentation/testing/lighthouse/lh-03-products-desktop.png) |
+| All products | Mobile | 63 | 93 | 100 | 82 | [lh-04](documentation/testing/lighthouse/lh-04-products-mobile.png) |
+| Product | Desktop | 92 | 100 | 100 | 91 | [lh-05](documentation/testing/lighthouse/lh-05-product-desktop.png) |
+| Product | Mobile | 70 | 100 | 100 | 91 | [lh-06](documentation/testing/lighthouse/lh-06-product-mobile.png) |
+| Bag | Desktop | 92 | 97 | 100 | 91 | [lh-07](documentation/testing/lighthouse/lh-07-bag-desktop.png) |
+| Checkout | Desktop | 57 | 97 | 100 | 91 | [lh-08](documentation/testing/lighthouse/lh-08-checkout-desktop.png) |
+| My Profile | Desktop | 80 | 100 | 100 | 90 | [lh-09](documentation/testing/lighthouse/lh-09-profile-desktop.png) |
 
-
----
-
-## Responsiveness and browsers
-
-Every page was checked at the widths below with Chrome DevTools device mode.
-
-| Width | Device | Home | Products | Product | Bag | Checkout | Profile | Staff pages | Evidence |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 320px | Small phone | | | | | | | | [resp-01](documentation/testing/responsive/resp-01-320.png) |
-| 375px | iPhone SE | | | | | | | | [resp-02](documentation/testing/responsive/resp-02-375.png) |
-| 768px | iPad | | | | | | | | [resp-03](documentation/testing/responsive/resp-03-768.png) |
-| 1024px | Laptop | | | | | | | | [resp-04](documentation/testing/responsive/resp-04-1024.png) |
-| 1440px | Desktop | | | | | | | | [resp-05](documentation/testing/responsive/resp-05-1440.png) |
-
-Expected at every width: no sideways scrolling, text readable without zooming, buttons large enough to tap, and the header menu collapses below 992px.
-
-| Browser | Result | Notes |
-| --- | --- | --- |
-| Google Chrome | | |
-| Microsoft Edge | | |
 
 
 ---
